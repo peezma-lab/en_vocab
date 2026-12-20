@@ -931,25 +931,20 @@
 
       <div class="hm-wrap">
         <div class="hm-stage">
-          <!-- 可愛小熊與 4 顆氣球 SVG（無任何吊死概念） -->
           <svg viewBox="0 0 240 156" class="hm-svg" aria-label="氣球小熊圖示">
-            <!-- 天空與雲朵 -->
             <rect x="0" y="0" width="240" height="156" fill="#E3F2FF"/>
             <g fill="#FFFFFF" opacity="0.9">
               <circle cx="34" cy="30" r="11"/><circle cx="46" cy="27" r="14"/><circle cx="58" cy="31" r="10"/>
               <circle cx="188" cy="28" r="10"/><circle cx="200" cy="25" r="13"/><circle cx="212" cy="29" r="9"/>
             </g>
-            <!-- 綠色草地 -->
             <path d="M0 132 Q120 116 240 132 L240 156 L0 156 Z" fill="#8CE08A"/>
             <path d="M0 140 Q120 128 240 140 L240 156 L0 156 Z" fill="#6FD170"/>
 
-            <!-- 過關小星星 -->
             <g id="hmWinStars" style="display:none" fill="#FBBF24">
               <polygon points="48,66 51,73 58,73 52,77 54,84 48,80 42,84 44,77 38,73 45,73"/>
               <polygon points="192,66 195,73 202,73 196,77 198,84 192,80 186,84 188,77 182,73 189,73"/>
             </g>
 
-            <!-- 4 顆氣球（每錯一次飛走 1 顆） -->
             <g id="balloon1" class="balloon-group">
               <path d="M68 58 Q90 88 103 108" fill="none" stroke="#94A3B8" stroke-width="1.8"/>
               <ellipse cx="68" cy="38" rx="14" ry="18" fill="#FF6B6B" stroke="#E11D48" stroke-width="2"/>
@@ -975,47 +970,38 @@
               <polygon points="169,56 175,56 172,60" fill="#7C3AED"/>
             </g>
 
-            <!-- 可愛小熊 -->
             <g id="cuteBear">
-              <!-- 耳朵 -->
               <circle cx="103" cy="82" r="8" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
               <circle cx="103" cy="82" r="4" fill="#F4C7A1"/>
               <circle cx="137" cy="82" r="8" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
               <circle cx="137" cy="82" r="4" fill="#F4C7A1"/>
-              <!-- 身體與小手小腳 -->
               <ellipse cx="120" cy="123" rx="18" ry="17" fill="#FF8C42" stroke="#8C5832" stroke-width="2"/>
               <circle cx="101" cy="112" r="6" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
               <circle cx="139" cy="112" r="6" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
               <ellipse cx="109" cy="138" rx="7" ry="5" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
               <ellipse cx="131" cy="138" rx="7" ry="5" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
-              <!-- 頭部 -->
               <ellipse cx="120" cy="98" rx="22" ry="19" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
               <ellipse cx="120" cy="103" rx="9" ry="7" fill="#FDE8D7"/>
               <ellipse cx="120" cy="100" rx="3.2" ry="2.2" fill="#5C3A21"/>
-              <!-- 腮紅 -->
               <circle cx="105" cy="102" r="3.2" fill="#FF9AA2" opacity="0.7"/>
               <circle cx="135" cy="102" r="3.2" fill="#FF9AA2" opacity="0.7"/>
 
-              <!-- 表情 1：開心 -->
               <g id="bearFaceHappy">
                 <circle cx="112" cy="94" r="2.3" fill="#3B2314"/>
                 <circle cx="128" cy="94" r="2.3" fill="#3B2314"/>
                 <path d="M116 105 Q120 109 124 105" fill="none" stroke="#5C3A21" stroke-width="2" stroke-linecap="round"/>
               </g>
-              <!-- 表情 2：緊張（錯 2~3 次） -->
               <g id="bearFaceWorried" style="display:none">
                 <circle cx="112" cy="94" r="2.5" fill="#3B2314"/>
                 <circle cx="128" cy="94" r="2.5" fill="#3B2314"/>
                 <circle cx="120" cy="106" r="2.5" fill="none" stroke="#5C3A21" stroke-width="1.8"/>
                 <path d="M142 86 Q146 90 142 93 Q138 90 142 86 Z" fill="#60A5FA"/>
               </g>
-              <!-- 表情 3：過關歡呼 -->
               <g id="bearFaceWin" style="display:none">
                 <path d="M109 95 Q112 90 115 95" fill="none" stroke="#3B2314" stroke-width="2.2" stroke-linecap="round"/>
                 <path d="M125 95 Q128 90 131 95" fill="none" stroke="#3B2314" stroke-width="2.2" stroke-linecap="round"/>
                 <path d="M115 104 Q120 111 125 104" fill="#FF6B6B" stroke="#5C3A21" stroke-width="1.8" stroke-linecap="round"/>
               </g>
-              <!-- 表情 4：4 顆氣球全飛走（安全坐在草地暈頭） -->
               <g id="bearFaceDizzy" style="display:none">
                 <path d="M109 92 L114 97 M114 92 L109 97" stroke="#5C3A21" stroke-width="2" stroke-linecap="round"/>
                 <path d="M126 92 L131 97 M131 92 L126 97" stroke="#5C3A21" stroke-width="2" stroke-linecap="round"/>
@@ -1386,7 +1372,7 @@
     const $ = id => document.getElementById(id);
 
     // =====================================================
-    // 2. Web Audio API 音效 ＋ 英語發音
+    // 2. Web Audio API 音效 ＋ 英語發音（強化穩定版）
     // =====================================================
     let audioCtx = null;
     let pulseToggle = false;
@@ -1446,14 +1432,75 @@
       playTone(freq, 0.055, "sine", urgent ? 0.042 : 0.028, 0, freq * 0.85);
     }
 
-    function speakWord(text) {
+    let activeUtterance = null;
+    let speakTimer = null;
+    let preferredEnVoice = null;
+
+    function refreshVoices() {
       if (!("speechSynthesis" in window)) return;
       try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = "en-US";
-        u.rate = 0.88;
-        window.speechSynthesis.speak(u);
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return;
+        preferredEnVoice =
+          voices.find(v => v.lang === "en-US" && v.localService) ||
+          voices.find(v => v.lang === "en-US") ||
+          voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) ||
+          null;
+      } catch {}
+    }
+
+    if ("speechSynthesis" in window) {
+      refreshVoices();
+      if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = refreshVoices;
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          clearTimeout(speakTimer);
+          try { window.speechSynthesis.cancel(); } catch {}
+        }
+      });
+    }
+
+    function stopSpeech() {
+      clearTimeout(speakTimer);
+      activeUtterance = null;
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+    }
+
+    function speakWord(text) {
+      if (!("speechSynthesis" in window) || !text) return;
+      const synth = window.speechSynthesis;
+      clearTimeout(speakTimer);
+
+      const doSpeak = () => {
+        try {
+          if (synth.paused) synth.resume();
+          const u = new SpeechSynthesisUtterance(String(text));
+          u.lang = "en-US";
+          u.rate = 0.88;
+          if (!preferredEnVoice) refreshVoices();
+          if (preferredEnVoice) u.voice = preferredEnVoice;
+
+          // 保留全域參照，避免瀏覽器過早回收導致隨機無聲
+          activeUtterance = u;
+          u.onend = () => { if (activeUtterance === u) activeUtterance = null; };
+          u.onerror = () => { if (activeUtterance === u) activeUtterance = null; };
+
+          synth.speak(u);
+        } catch {}
+      };
+
+      try {
+        // 若上一句還在播放或排隊中，先 cancel 並稍等 70ms 再播，避開 cancel+speak 吃音 Bug
+        if (synth.speaking || synth.pending) {
+          synth.cancel();
+          speakTimer = setTimeout(doSpeak, 70);
+        } else {
+          doSpeak();
+        }
       } catch {}
     }
 
@@ -1648,7 +1695,7 @@
 
     function renderSettingsPage() {
       cancelAnimationFrame(timerRaf);
-      window.speechSynthesis && window.speechSynthesis.cancel();
+      stopSpeech();
       showScreen("screenSettings");
       $("topBrand").textContent = "⚙️ 設定與字庫";
       $("chkSfx").checked = config.sfxEnabled;
@@ -2064,7 +2111,6 @@
     }
 
     function updateBalloonGraphic(state) {
-      // 4 顆氣球：依錯誤次數飛走（1, 2, 3, 4）
       for (let i = 1; i <= HM_MAX_WRONG; i++) {
         $("balloon" + i).classList.toggle("popped", i <= hmGame.wrongCount);
       }
@@ -2268,7 +2314,7 @@
           </div>
           <button class="speak-btn" type="button">🔊 發音</button>
         `;
-        card.querySelector(".speak-btn").onclick = () => { sfxTap(); speakWord(w.en); };
+        card.querySelector(".speak-btn").onclick = () => { speakWord(w.en); };
         listEl.appendChild(card);
       });
     }
@@ -2405,7 +2451,7 @@
           </div>
           <button class="speak-btn" type="button">🔊</button>
         `;
-        row.querySelector(".speak-btn").onclick = () => { sfxTap(); speakWord(m.en); };
+        row.querySelector(".speak-btn").onclick = () => { speakWord(m.en); };
         $("resMistakesList").appendChild(row);
       });
     }
@@ -2455,7 +2501,7 @@
 
     // 氣球拼字遊戲
     $("btnGoBalloon").onclick = startBalloonGame;
-    $("btnQuitHm").onclick = () => { sfxTap(); window.speechSynthesis && window.speechSynthesis.cancel(); renderHome(); };
+    $("btnQuitHm").onclick = () => { sfxTap(); stopSpeech(); renderHome(); };
     $("btnHmSpeak").onclick = () => { if (hmGame && hmGame.words[hmGame.index]) speakWord(hmGame.words[hmGame.index].en); };
     $("btnHmHint").onclick = useHmHint;
     $("btnHmNext").onclick = nextHmRound;
@@ -2469,7 +2515,7 @@
 
     // 本日單字練習
     $("btnGoDaily").onclick = () => openDailyMode(false);
-    $("btnDailyBack").onclick = () => { sfxTap(); window.speechSynthesis && window.speechSynthesis.cancel(); renderHome(); };
+    $("btnDailyBack").onclick = () => { sfxTap(); stopSpeech(); renderHome(); };
     $("btnToggleMask").onclick = () => {
       sfxTap();
       dailyState.masked = !dailyState.masked;
@@ -2483,6 +2529,7 @@
     $("btnDqNext").onclick = nextDailyQuiz;
     $("btnBackToStudy").onclick = () => {
       sfxTap();
+      stopSpeech();
       $("dailyQuizView").classList.add("hidden");
       $("dailyStudyView").classList.remove("hidden");
       $("progressFill").style.width = "0%";
@@ -2493,7 +2540,7 @@
 
     // 結算與設定
     $("btnRetry").onclick = () => { sfxTap(); if (currentRetryFn) currentRetryFn(); };
-    $("btnBackHome").onclick = () => { sfxTap(); renderHome(); };
+    $("btnBackHome").onclick = () => { sfxTap(); stopSpeech(); renderHome(); };
     $("btnMute").onclick = () => {
       config.sfxEnabled = !config.sfxEnabled;
       saveConfig();
