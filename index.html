@@ -224,7 +224,7 @@
     }
     .bank-tab.active .bt-check { display: inline-block; }
 
-    /* 第二步：三張等大遊戲卡片 */
+    /* 第二步：遊戲卡片 */
     .mode-cards {
       display: flex;
       flex-direction: column;
@@ -280,7 +280,7 @@
       flex-shrink: 0;
     }
 
-    /* 底部導覽列（三頁切換） */
+    /* 底部導覽列 */
     .bottom-nav {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -428,6 +428,42 @@
       min-height: 0;
       padding-bottom: 4px;
     }
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(242, 247, 255, 0.94);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 10;
+      border-radius: 18px;
+    }
+    .stage-modal {
+      width: 100%;
+      background: var(--card);
+      border: 2.5px solid var(--ok);
+      border-radius: 22px;
+      box-shadow: 0 6px 0 #86EFAC;
+      padding: 22px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rule-box {
+      background: var(--primary-soft);
+      border: 1.5px solid #BFDBFE;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--primary-dark);
+      font-weight: 700;
+      line-height: 1.6;
+      text-align: left;
+    }
+
     .tile {
       background: var(--card);
       border: 2px solid var(--card-border);
@@ -558,6 +594,35 @@
     .hm-key.good { background: var(--ok-soft); border-color: var(--ok); color: #15803D; box-shadow: none; }
     .hm-key.bad { background: #F1F5F9; border-color: #CBD5E1; color: #94A3B8; opacity: 0.55; box-shadow: none; }
 
+    /* 熊熊戰績展示卡 */
+    .bear-battle-card {
+      background: linear-gradient(135deg, #FFFDF7, #F0F9FF);
+      border: 2px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+    }
+    .bear-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 10px 0;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+    .bear-rank-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .bear-rank-badge.hero { background: #DCFCE7; color: #166534; border: 1.5px solid #4ADE80; }
+    .bear-rank-badge.good { background: #EFF6FF; color: #1D4ED8; border: 1.5px solid #93C5FD; }
+    .bear-rank-badge.oops { background: #FFE4E6; color: #BE123C; border: 1.5px solid #FDA4AF; }
+
     /* 本日單字練習 */
     .daily-list { display: flex; flex-direction: column; gap: 8px; }
     .daily-item {
@@ -659,7 +724,7 @@
 
     .big-result { text-align: center; padding: 16px 10px; }
     .big-result .num {
-      font-size: 38px;
+      font-size: 36px;
       font-weight: 900;
       color: var(--primary-dark);
       font-variant-numeric: tabular-nums;
@@ -723,7 +788,7 @@
       </div>
       <div class="timer-pill hidden" id="timerPill">
         <span id="timerIcon">⏱️</span>
-        <span id="timerText">0:00.0</span>
+        <span id="timerText">1:00</span>
       </div>
       <button class="icon-btn" id="btnMute" title="音效開關">🔊</button>
     </div>
@@ -764,15 +829,15 @@
             <span class="mc-go">去練習 ›</span>
           </button>
 
-          <button class="mode-card c-balloon" id="btnGoBalloon">
+          <button class="mode-card c-balloon" id="btnGoBalloonSetup">
             <div class="mc-left">
               <div class="mc-icon">🎈</div>
               <div>
                 <div class="mc-title">氣球拼字遊戲</div>
-                <div class="mc-desc">看中文提示猜字母，限錯 4 次（10 題）</div>
+                <div class="mc-desc">拯救熊熊大作戰｜10 題任務 / 3 命生存賽</div>
               </div>
             </div>
-            <span class="mc-go">開始玩 ›</span>
+            <span class="mc-go">選玩法 ›</span>
           </button>
 
           <button class="mode-card c-match" id="btnGoMatchSetup">
@@ -780,10 +845,10 @@
               <div class="mc-icon">⚡</div>
               <div>
                 <div class="mc-title">選擇配對遊戲</div>
-                <div class="mc-desc" id="homeMatchDesc">中英文極速配對，挑戰最快紀錄</div>
+                <div class="mc-desc" id="homeMatchDesc">60秒限時闖關（20→24→28個…）</div>
               </div>
             </div>
-            <span class="mc-go">選難度 ›</span>
+            <span class="mc-go">去挑戰 ›</span>
           </button>
         </div>
       </div>
@@ -809,21 +874,23 @@
           <div class="sm-sub" id="recDailySub">今日進度</div>
         </div>
         <div class="stat-mini">
-          <div class="sm-lbl">🎈 氣球拼字最佳</div>
+          <div class="sm-lbl">🎈 氣球救熊最佳</div>
           <div class="sm-val" id="recBalloonVal">--</div>
-          <div class="sm-sub" id="recBalloonSub">10 題挑戰</div>
+          <div class="sm-sub" id="recBalloonSub">10題 / 生存挑戰</div>
         </div>
       </div>
 
       <div class="card-box">
-        <h3>⚡ 選擇配對排行榜</h3>
+        <h3>⚡ 60秒限時闖關排行榜</h3>
+        <!-- 暫時註解：固定題數與模式切換
         <div class="seg-group" id="recModeGroup">
           <button class="seg-btn active" data-mode="count">🏁 固定題數</button>
-          <button class="seg-btn" data-mode="time">⏱️ 限時衝刺</button>
+          <button class="seg-btn" data-mode="stage">⏱️ 60秒限時闖關</button>
         </div>
-        <div style="height: 8px;"></div>
+        <div style="height: 8px;" id="recTargetSpacer"></div>
         <div class="seg-group three" id="recTargetGroup"></div>
         <div style="height: 10px;"></div>
+        -->
         <div class="rank-list" id="recRankList"></div>
       </div>
     </div>
@@ -869,46 +936,105 @@
     </div>
 
     <!-- ===================================== -->
-    <!-- 獨立頁面：選擇配對難度設定 -->
+    <!-- 獨立頁面：氣球拼字模式選擇 -->
+    <!-- ===================================== -->
+    <div class="panel hidden" id="screenBalloonSetup">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 class="game-title" style="margin:0;">🎈 氣球拼字玩法</h2>
+        <button class="secondary-btn" id="btnBackFromHmSetup" style="width:auto; padding:7px 14px;">← 返回</button>
+      </div>
+
+      <div class="card-box">
+        <h3>
+          <span>選擇救援任務</span>
+          <span class="pos-pill" id="hmSetupBankBadge">小學基本</span>
+        </h3>
+        <div class="mode-cards">
+          <button class="mode-card c-balloon" id="btnStartHmTen">
+            <div class="mc-left">
+              <div class="mc-icon">🎯</div>
+              <div>
+                <div class="mc-title">10 題救援挑戰</div>
+                <div class="mc-desc">每題限錯 4 次，挑戰 10 隻熊熊零陣亡！</div>
+              </div>
+            </div>
+            <span class="mc-go">出發 ›</span>
+          </button>
+
+          <button class="mode-card c-daily" id="btnStartHmSurvival">
+            <div class="mc-left">
+              <div class="mc-icon">🔥</div>
+              <div>
+                <div class="mc-title">無盡生存挑戰（3 條命）</div>
+                <div class="mc-desc" id="hmSurvDesc">摔暈 3 隻熊熊就結束，看你最多救出幾隻！</div>
+              </div>
+            </div>
+            <span class="mc-go">挑戰 ›</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- 獨立頁面：選擇配對設定（僅保留 60 秒限時闖關） -->
     <!-- ===================================== -->
     <div class="panel hidden" id="screenMatchSetup">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 class="game-title" style="margin:0;">⚡ 選擇配對設定</h2>
+        <h2 class="game-title" style="margin:0;">⚡ 60秒限時闖關</h2>
         <button class="secondary-btn" id="btnBackFromMatchSetup" style="width:auto; padding:7px 14px;">← 返回</button>
       </div>
 
       <div class="card-box">
         <h3>
-          <span>選擇計分方式</span>
+          <span>闖關規則說明</span>
           <span class="pos-pill" id="setupBankBadge">小學基本</span>
         </h3>
+        <!-- 暫時註解：固定題數競速與模式切換
         <div class="seg-group" id="modeGroup">
           <button class="seg-btn active" data-mode="count">🏁 固定題數競速</button>
-          <button class="seg-btn" data-mode="time">⏱️ 限時衝刺挑戰</button>
+          <button class="seg-btn" data-mode="stage">⏱️ 60秒限時闖關</button>
         </div>
         <div style="height: 10px;"></div>
         <div class="seg-group three" id="targetGroup"></div>
+        -->
+        <div class="rule-box" id="stageRuleBox">
+          🔥 <b>60 秒極限闖關規則：</b><br/>
+          • 第 1 關：<b>60 秒</b>內配對 <b>20 個</b><br/>
+          • 第 2 關：<b>60 秒</b>內配對 <b>24 個</b>（每關 +4 個）<br/>
+          • 過關後可進入下一關，看看你能闖到第幾關！
+        </div>
         <div class="hint-text" id="setupBestHint" style="margin-top:10px; text-align:center; color:var(--accent-dark);"></div>
       </div>
 
-      <button class="primary-btn" id="btnStartMatch">🚀 開始挑戰！</button>
+      <button class="primary-btn" id="btnStartMatch">🚀 開始闖關！</button>
     </div>
 
     <!-- ===================================== -->
     <!-- 遊戲 1：選擇配對進行中 -->
     <!-- ===================================== -->
-    <div id="screenMatch" class="hidden" style="flex:1; display:flex; flex-direction:column; min-height:0;">
+    <div id="screenMatch" class="hidden" style="flex:1; display:flex; flex-direction:column; min-height:0; position:relative;">
       <div class="header-info">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h1 class="game-title" id="matchBankLabel">選擇配對</h1>
+          <h1 class="game-title" id="matchBankLabel">60秒闖關｜第 1 關</h1>
           <button class="secondary-btn" id="btnQuitMatch" style="width:auto; padding:5px 12px; font-size:12px;">結束回首頁</button>
         </div>
         <div class="stats-row">
-          <span class="streak-badge" id="streakBadge">● 連擊次數：0</span>
-          <span style="font-size:12px;">點選配對的中英文</span>
+          <span class="streak-badge" id="streakBadge">🔥 連擊次數：0</span>
+          <span id="matchSubStatus" style="font-size:12px;">總配對 0 組</span>
         </div>
       </div>
       <div class="board" id="board"></div>
+
+      <!-- 60秒限時闖關過關轉場彈層 -->
+      <div class="stage-overlay hidden" id="stageOverlay">
+        <div class="stage-modal">
+          <div style="font-size:36px;">🎉</div>
+          <div style="font-size:22px; font-weight:900; color:#15803D;" id="stageClearTitle">第 1 關過關！</div>
+          <div style="font-size:14px; color:var(--text-sub); font-weight:700;" id="stageClearInfo">剩餘 15.2 秒！</div>
+          <div class="rule-box" style="text-align:center; margin:4px 0;" id="stageNextInfo">下一關：第 2 關（60 秒配對 24 個）</div>
+          <button class="primary-btn" id="btnNextStage">🚀 開始下一關！</button>
+        </div>
+      </div>
     </div>
 
     <!-- ===================================== -->
@@ -917,7 +1043,7 @@
     <div id="screenBalloon" class="hidden" style="flex:1; display:flex; flex-direction:column; min-height:0;">
       <div class="header-info" style="padding-bottom:4px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h1 class="game-title" style="font-size:18px;">🎈 氣球拼字遊戲</h1>
+          <h1 class="game-title" style="font-size:18px;" id="hmHeaderTitle">🎈 氣球拼字遊戲</h1>
           <div style="display:flex; gap:6px;">
             <button class="secondary-btn" id="btnHmHint" style="width:auto; padding:5px 10px; font-size:12px;">💡 提示 (3)</button>
             <button class="secondary-btn" id="btnQuitHm" style="width:auto; padding:5px 10px; font-size:12px;">回首頁</button>
@@ -925,7 +1051,7 @@
         </div>
         <div class="stats-row">
           <span class="streak-badge" id="hmStatusText">第 1 / 10 題 ・ 剩餘氣球：4 顆</span>
-          <span id="hmScoreText">答對：0</span>
+          <span id="hmScoreText">🐻 救0 / 😵 殺0</span>
         </div>
       </div>
 
@@ -1076,13 +1202,21 @@
         <div style="font-size:13px; color:var(--text-sub); font-weight:700;" id="resDetails">--</div>
       </div>
 
+      <!-- 熊熊傷亡戰績卡片（僅氣球拼字顯示） -->
+      <div class="bear-battle-card hidden" id="resBearBox">
+        <div class="bear-rank-badge" id="resBearRank">🏆 熊熊守護神</div>
+        <div style="font-size:16px; font-weight:900; color:var(--text);" id="resBearSummary">救出 10 隻小熊 ・ 殺死了 0 隻熊熊！</div>
+        <div class="bear-row" id="resBearIcons"></div>
+        <div style="font-size:12px; color:var(--text-sub); font-weight:700;" id="resBearCombo">最高連續救援：10 隻</div>
+      </div>
+
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
         <button class="primary-btn" id="btnRetry" style="font-size:16px; padding:13px;">再戰一局</button>
         <button class="secondary-btn" id="btnBackHome">回首頁</button>
       </div>
 
       <div class="card-box hidden" id="resRankBox">
-        <h3>🏆 本項目排行榜</h3>
+        <h3 id="resRankTitle">🏆 60秒限時闖關排行榜</h3>
         <div class="rank-list" id="resRankList"></div>
       </div>
 
@@ -1334,30 +1468,27 @@
     const STORAGE_CONFIG = "en_vocab_config_v1";
     const STORAGE_DAILY = "en_vocab_daily_v1";
 
-    const MODE_OPTIONS = {
-      count: [
-        { value: 20, label: "20 題" },
-        { value: 50, label: "50 題" },
-        { value: 100, label: "100 題" }
-      ],
-      time: [
-        { value: 60, label: "60 秒" },
-        { value: 120, label: "120 秒" },
-        { value: 180, label: "180 秒" }
-      ]
-    };
+    /* 暫時註解：固定題數選項
+    const COUNT_OPTIONS = [
+      { value: 20, label: "20 題" },
+      { value: 50, label: "50 題" },
+      { value: 100, label: "100 題" }
+    ];
+    */
+
+    const STAGE_LIMIT_SEC = 60;
+    const stageTargetForLevel = lv => 20 + (lv - 1) * 4;
 
     let banks = { basic: toWordObjs(RAW_BASIC), gept: toWordObjs(RAW_GEPT) };
     let records = {
-      basic: { count: {}, time: {}, balloonBest: null },
-      gept: { count: {}, time: {}, balloonBest: null }
+      basic: { count: {}, stage: [], balloonBest: null, survivalBest: null },
+      gept: { count: {}, stage: [], balloonBest: null, survivalBest: null }
     };
     let dailyStore = { basic: null, gept: null };
     let config = {
       bank: "basic",
-      mode: "count",
-      countTarget: 50,
-      timeTarget: 60,
+      mode: "stage", // 目前固定為 60 秒限時闖關
+      /* countTarget: 50, */
       sfxEnabled: true,
       bgPulseEnabled: true,
       autoTts: true
@@ -1372,7 +1503,7 @@
     const $ = id => document.getElementById(id);
 
     // =====================================================
-    // 2. Web Audio API 音效 ＋ 英語發音（強化穩定版）
+    // 2. Web Audio API 音效 ＋ 英語發音
     // =====================================================
     let audioCtx = null;
     let pulseToggle = false;
@@ -1484,7 +1615,6 @@
           if (!preferredEnVoice) refreshVoices();
           if (preferredEnVoice) u.voice = preferredEnVoice;
 
-          // 保留全域參照，避免瀏覽器過早回收導致隨機無聲
           activeUtterance = u;
           u.onend = () => { if (activeUtterance === u) activeUtterance = null; };
           u.onerror = () => { if (activeUtterance === u) activeUtterance = null; };
@@ -1494,7 +1624,6 @@
       };
 
       try {
-        // 若上一句還在播放或排隊中，先 cancel 並稍等 70ms 再播，避開 cancel+speak 吃音 Bug
         if (synth.speaking || synth.pending) {
           synth.cancel();
           speakTimer = setTimeout(doSpeak, 70);
@@ -1510,23 +1639,35 @@
     }
 
     // =====================================================
-    // 3. 本地儲存讀寫
+    // 3. 本地儲存讀寫（含字庫防呆檢查）
     // =====================================================
+    function sanitizeVocabList(arr) {
+      if (!Array.isArray(arr)) return null;
+      const cleaned = arr
+        .filter(x => x && typeof x.en === "string" && typeof x.ch === "string" && x.en.trim() && x.ch.trim())
+        .map(x => ({ en: x.en.trim(), ch: x.ch.trim(), 詞性: String(x["詞性"] || x.pos || "n.").trim() }));
+      return cleaned.length >= 8 ? cleaned : null;
+    }
+
     function loadStorage() {
       try {
         const b = localStorage.getItem(STORAGE_BANKS);
         if (b) {
           const parsed = JSON.parse(b);
-          if (Array.isArray(parsed.basic) && parsed.basic.length >= 8) banks.basic = parsed.basic;
-          if (Array.isArray(parsed.gept) && parsed.gept.length >= 8) banks.gept = parsed.gept;
+          const cleanBasic = sanitizeVocabList(parsed.basic);
+          const cleanGept = sanitizeVocabList(parsed.gept);
+          if (cleanBasic) banks.basic = cleanBasic;
+          if (cleanGept) banks.gept = cleanGept;
         }
       } catch {}
       try {
         const r = localStorage.getItem(STORAGE_RECORDS);
         if (r) {
           const parsed = JSON.parse(r);
-          records.basic = { count: {}, time: {}, balloonBest: null, ...(parsed.basic || {}) };
-          records.gept = { count: {}, time: {}, balloonBest: null, ...(parsed.gept || {}) };
+          records.basic = { count: {}, stage: [], balloonBest: null, survivalBest: null, ...(parsed.basic || {}) };
+          records.gept = { count: {}, stage: [], balloonBest: null, survivalBest: null, ...(parsed.gept || {}) };
+          if (!Array.isArray(records.basic.stage)) records.basic.stage = [];
+          if (!Array.isArray(records.gept.stage)) records.gept.stage = [];
         }
       } catch {}
       try {
@@ -1537,6 +1678,7 @@
         const c = localStorage.getItem(STORAGE_CONFIG);
         if (c) config = { ...config, ...JSON.parse(c) };
         if (!["basic", "gept"].includes(config.bank)) config.bank = "basic";
+        config.mode = "stage"; // 強制使用 60 秒限時闖關（避免舊快取停在 count）
       } catch {}
       updateMuteIcon();
     }
@@ -1549,8 +1691,11 @@
     // =====================================================
     // 4. 共用工具與畫面切換
     // =====================================================
-    const currentVocab = () => banks[config.bank];
-    const currentTargetValue = () => config.mode === "count" ? config.countTarget : config.timeTarget;
+    const currentVocab = () => {
+      const list = banks[config.bank];
+      if (Array.isArray(list) && list.length >= 5) return list;
+      return toWordObjs(config.bank === "basic" ? RAW_BASIC : RAW_GEPT);
+    };
 
     function shuffle(arr) {
       const a = [...arr];
@@ -1589,9 +1734,11 @@
 
     function showScreen(name) {
       activeScreen = name;
-      ["screenHome", "screenRecords", "screenSettings", "screenMatchSetup", "screenMatch", "screenBalloon", "screenDaily", "screenResult"].forEach(id => {
-        $(id).classList.toggle("hidden", id !== name);
-      });
+      [
+        "screenHome", "screenRecords", "screenSettings",
+        "screenBalloonSetup", "screenMatchSetup",
+        "screenMatch", "screenBalloon", "screenDaily", "screenResult"
+      ].forEach(id => $(id).classList.toggle("hidden", id !== name));
 
       const isHub = HUB_SCREENS.has(name);
       $("bottomNav").classList.toggle("hidden", !isHub);
@@ -1605,7 +1752,7 @@
     }
 
     function applyTextSizeClass(btn, text) {
-      const len = (text || "").length;
+      const len = String(text || "").length;
       if (len >= 12) btn.classList.add("txt-sm");
       else if (len >= 7) btn.classList.add("txt-md");
     }
@@ -1632,14 +1779,20 @@
         $("dailyStatusDesc").textContent = `每天 8 個單字，背熟後考拼音`;
       }
 
-      const bankRec = records[config.bank] || { count: {}, time: {} };
-      const bestList = (bankRec[config.mode] && bankRec[config.mode][currentTargetValue()]) || [];
-      if (bestList.length) {
-        const val = config.mode === "count" ? formatTimeMs(bestList[0].timeMs) : `${bestList[0].score} 組`;
-        $("homeMatchDesc").textContent = `中英文極速配對・最佳 ${val}`;
+      const bankRec = records[config.bank] || { count: {}, stage: [] };
+      /* 暫時註解：固定題數首頁描述
+      if (config.mode === "count") {
+        const bestList = (bankRec.count && bankRec.count[config.countTarget]) || [];
+        $("homeMatchDesc").textContent = bestList.length
+          ? `固定 ${config.countTarget} 題最佳 ${formatTimeMs(bestList[0].timeMs)}｜60秒闖關`
+          : `固定題數競速 / 60 秒極限闖關`;
       } else {
-        $("homeMatchDesc").textContent = `中英文極速配對，挑戰最快紀錄`;
-      }
+      */
+      const stageList = bankRec.stage || [];
+      $("homeMatchDesc").textContent = stageList.length
+        ? `60秒限時闖關最高：過 ${stageList[0].cleared} 關`
+        : `60秒限時闖關（20→24→28個…）`;
+      /* } */
     }
 
     function renderRecordsPage() {
@@ -1660,37 +1813,49 @@
         $("recDailySub").textContent = "今日尚未測驗";
       }
 
-      const bankRec = records[config.bank] || { count: {}, time: {}, balloonBest: null };
-      if (bankRec.balloonBest) {
-        $("recBalloonVal").textContent = `${bankRec.balloonBest.score} / 10`;
-        $("recBalloonSub").textContent = `最高紀錄（${bankRec.balloonBest.date}）`;
+      const bankRec = records[config.bank] || { count: {}, stage: [], balloonBest: null, survivalBest: null };
+      const b10 = bankRec.balloonBest ? `10題救${bankRec.balloonBest.saved}隻` : "10題 --";
+      const bSurv = bankRec.survivalBest ? `生存救${bankRec.survivalBest.saved}隻` : "生存 --";
+      if (bankRec.balloonBest || bankRec.survivalBest) {
+        $("recBalloonVal").textContent = bankRec.survivalBest
+          ? `救 ${bankRec.survivalBest.saved} 隻`
+          : `${bankRec.balloonBest.saved} / 10`;
+        $("recBalloonSub").textContent = `${b10} ・ ${bSurv}`;
       } else {
         $("recBalloonVal").textContent = "尚無紀錄";
-        $("recBalloonSub").textContent = "10 題挑戰";
+        $("recBalloonSub").textContent = "10題 / 生存挑戰";
       }
 
+      /* 暫時註解：固定題數成績切換 UI
       document.querySelectorAll("#recModeGroup .seg-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.mode === config.mode);
       });
 
       const tg = $("recTargetGroup");
-      tg.innerHTML = "";
-      const activeVal = currentTargetValue();
-      MODE_OPTIONS[config.mode].forEach(opt => {
-        const b = document.createElement("button");
-        b.className = "seg-btn" + (opt.value === activeVal ? " active" : "");
-        b.textContent = opt.label;
-        b.onclick = () => {
-          sfxTap();
-          if (config.mode === "count") config.countTarget = opt.value;
-          else config.timeTarget = opt.value;
-          saveConfig();
-          renderRecordsPage();
-        };
-        tg.appendChild(b);
-      });
+      const spacer = $("recTargetSpacer");
+      if (config.mode === "count") {
+        tg.classList.remove("hidden");
+        spacer.classList.remove("hidden");
+        tg.innerHTML = "";
+        COUNT_OPTIONS.forEach(opt => {
+          const b = document.createElement("button");
+          b.className = "seg-btn" + (opt.value === config.countTarget ? " active" : "");
+          b.textContent = opt.label;
+          b.onclick = () => {
+            sfxTap();
+            config.countTarget = opt.value;
+            saveConfig();
+            renderRecordsPage();
+          };
+          tg.appendChild(b);
+        });
+      } else {
+        tg.classList.add("hidden");
+        spacer.classList.add("hidden");
+      }
+      */
 
-      renderRankList($("recRankList"), config.bank, config.mode, activeVal);
+      renderRankList($("recRankList"), config.bank, "stage", null);
     }
 
     function renderSettingsPage() {
@@ -1705,32 +1870,49 @@
       $("vocabInput").value = "";
     }
 
-    function renderRankList(container, bankKey, mode, targetVal) {
-      const bankRec = records[bankKey] || { count: {}, time: {} };
-      const list = (bankRec[mode] && bankRec[mode][targetVal]) || [];
+    function renderRankList(container, bankKey, mode, countTarget) {
+      const bankRec = records[bankKey] || { count: {}, stage: [] };
+      const list = /* mode === "count" ? ((bankRec.count && bankRec.count[countTarget]) || []) : */ (bankRec.stage || []);
+
       if (!list.length) {
         container.innerHTML = `<div class="hint-text" style="text-align:center; padding:10px 0;">尚無紀錄，快來挑戰第一筆成績！</div>`;
         return;
       }
       container.innerHTML = list.slice(0, 8).map((rec, idx) => {
-        const main = mode === "count" ? formatTimeMs(rec.timeMs) : `${rec.score} 組`;
-        return `
-          <div class="rank-item ${idx === 0 ? "top1" : ""}">
-            <div class="rank-left">
-              <span class="rank-num">${idx + 1}</span>
-              <span>${main}</span>
+        /* 暫時註解：固定題數排行項目
+        if (mode === "count") {
+          return `
+            <div class="rank-item ${idx === 0 ? "top1" : ""}">
+              <div class="rank-left">
+                <span class="rank-num">${idx + 1}</span>
+                <span>${formatTimeMs(rec.timeMs)}</span>
+              </div>
+              <div class="rank-meta">
+                準確率 ${rec.accuracy}% ・ 連擊 ${rec.maxStreak}<br/>
+                ${rec.date}
+              </div>
             </div>
-            <div class="rank-meta">
-              準確率 ${rec.accuracy}% ・ 連擊 ${rec.maxStreak}<br/>
-              ${rec.date}
+          `;
+        } else {
+        */
+          return `
+            <div class="rank-item ${idx === 0 ? "top1" : ""}">
+              <div class="rank-left">
+                <span class="rank-num">${idx + 1}</span>
+                <span>通過 ${rec.cleared} 關</span>
+              </div>
+              <div class="rank-meta">
+                共配對 ${rec.totalMatched} 組 ・ 準確率 ${rec.accuracy}%<br/>
+                ${rec.date}
+              </div>
             </div>
-          </div>
-        `;
+          `;
+        /* } */
       }).join("");
     }
 
     // =====================================================
-    // 6. 選擇配對設定頁 ＋ 配對遊戲核心
+    // 6. 選擇配對設定頁 ＋ 配對遊戲核心（僅保留 60 秒限時闖關）
     // =====================================================
     function openMatchSetup() {
       sfxTap();
@@ -1739,50 +1921,61 @@
       $("progressLabel").textContent = "準備配對挑戰";
       $("timerIcon").textContent = "⏱️";
       $("timerPill").classList.remove("urgent");
-      $("timerText").textContent = config.mode === "count" ? "0:00.0" : formatCountdown(config.timeTarget);
+      $("timerText").textContent = "1:00";
       $("setupBankBadge").textContent = BANK_META[config.bank].label;
 
+      const bankRec = records[config.bank] || { count: {}, stage: [] };
+      /* 暫時註解：固定題數設定頁切換
       document.querySelectorAll("#modeGroup .seg-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.mode === config.mode);
       });
 
       const tg = $("targetGroup");
-      tg.innerHTML = "";
-      const activeVal = currentTargetValue();
-      MODE_OPTIONS[config.mode].forEach(opt => {
-        const b = document.createElement("button");
-        b.className = "seg-btn" + (opt.value === activeVal ? " active" : "");
-        b.textContent = opt.label;
-        b.onclick = () => {
-          sfxTap();
-          if (config.mode === "count") config.countTarget = opt.value;
-          else config.timeTarget = opt.value;
-          saveConfig();
-          openMatchSetup();
-        };
-        tg.appendChild(b);
-      });
+      const ruleBox = $("stageRuleBox");
+      if (config.mode === "count") {
+        tg.classList.remove("hidden");
+        ruleBox.classList.add("hidden");
+        tg.innerHTML = "";
+        COUNT_OPTIONS.forEach(opt => {
+          const b = document.createElement("button");
+          b.className = "seg-btn" + (opt.value === config.countTarget ? " active" : "");
+          b.textContent = opt.label;
+          b.onclick = () => {
+            sfxTap();
+            config.countTarget = opt.value;
+            saveConfig();
+            openMatchSetup();
+          };
+          tg.appendChild(b);
+        });
 
-      const bankRec = records[config.bank] || { count: {}, time: {} };
-      const bestList = (bankRec[config.mode] && bankRec[config.mode][activeVal]) || [];
-      $("setupBestHint").textContent = bestList.length
-        ? (config.mode === "count" ? `🏆 目前最快紀錄：${formatTimeMs(bestList[0].timeMs)}` : `🏆 目前最高紀錄：${bestList[0].score} 組`)
-        : "尚無此難度紀錄，快來搶下第一名！";
+        const bestList = (bankRec.count && bankRec.count[config.countTarget]) || [];
+        $("setupBestHint").textContent = bestList.length
+          ? `🏆 目前最快紀錄：${formatTimeMs(bestList[0].timeMs)}`
+          : "尚無此題數紀錄，快來搶下第一名！";
+      } else {
+      */
+      const stageList = bankRec.stage || [];
+      $("setupBestHint").textContent = stageList.length
+        ? `🏆 目前最高紀錄：通過 ${stageList[0].cleared} 關（總配對 ${stageList[0].totalMatched} 組）`
+        : "尚無闖關紀錄，快來挑戰你能到第幾關！";
+      /* } */
     }
 
-    function drawFiveDistinctPairs() {
+    function drawDistinctPairs(pairCount) {
       const list = currentVocab();
-      if (matchGame.pool.length < 5) matchGame.pool = matchGame.pool.concat(shuffle(list));
+      if (matchGame.pool.length < pairCount) matchGame.pool = matchGame.pool.concat(shuffle(list));
       const picked = [];
       const usedEn = new Set();
       const usedCh = new Set();
 
       let safety = 0;
-      while (picked.length < 5 && safety < list.length * 3) {
+      while (picked.length < pairCount && safety < list.length * 3) {
         safety++;
         if (!matchGame.pool.length) matchGame.pool = shuffle(list);
         const item = matchGame.pool.shift();
-        const enKey = item.en.toLowerCase();
+        if (!item || !item.en || !item.ch) continue;
+        const enKey = String(item.en).toLowerCase();
         if (!usedEn.has(enKey) && !usedCh.has(item.ch)) {
           picked.push(item);
           usedEn.add(enKey);
@@ -1791,66 +1984,90 @@
           matchGame.pool.push(item);
         }
       }
-      while (picked.length < 5) {
+      while (picked.length < pairCount) {
         if (!matchGame.pool.length) matchGame.pool = shuffle(list);
-        picked.push(matchGame.pool.shift());
+        const item = matchGame.pool.shift();
+        if (item && item.en && item.ch) picked.push(item);
+        else break;
       }
       return picked;
     }
 
     function startMatchGame() {
-      const list = currentVocab();
-      if (list.length < 5) { alert("字庫至少需要 5 個單字！"); return; }
-      getAudioCtx();
-      sfxTap();
+      try {
+        const list = currentVocab();
+        if (list.length < 5) { alert("字庫至少需要 5 個單字！"); return; }
+        getAudioCtx();
+        sfxTap();
 
-      const now = performance.now();
-      matchGame = {
-        bank: config.bank,
-        mode: config.mode,
-        target: currentTargetValue(),
-        pool: shuffle(list),
-        matchedTotal: 0,
-        attempts: 0,
-        correctAttempts: 0,
-        streak: 0,
-        maxStreak: 0,
-        mistakes: new Map(),
-        pageMatched: 0,
-        selectedLeft: null,
-        selectedRight: null,
-        startTime: now,
-        lastPulseTime: now,
-        ended: false,
-        transitioning: false
-      };
+        const now = performance.now();
+        matchGame = {
+          bank: config.bank,
+          mode: "stage",
+          /* countTarget: config.countTarget, */
+          pool: shuffle(list),
+          stage: 1,
+          stageTarget: stageTargetForLevel(1),
+          stageMatched: 0,
+          totalMatched: 0,
+          attempts: 0,
+          correctAttempts: 0,
+          streak: 0,
+          maxStreak: 0,
+          mistakes: new Map(),
+          pageMatched: 0,
+          currentPagePairs: 5,
+          selectedLeft: null,
+          selectedRight: null,
+          stageStartTime: now,
+          lastPulseTime: now,
+          stagePaused: false,
+          ended: false,
+          transitioning: false
+        };
 
-      showScreen("screenMatch");
-      $("matchBankLabel").textContent = `⚡ 選擇配對｜${BANK_META[config.bank].short}`;
-      $("timerPill").classList.remove("urgent");
-      $("timerIcon").textContent = "⏱️";
-      updateMatchHud();
-      loadNextMatchPage();
-      startMatchTimer();
+        showScreen("screenMatch");
+        $("stageOverlay").classList.add("hidden");
+        $("matchBankLabel").textContent = "⚡ 60秒闖關｜第 1 關";
+        $("timerPill").classList.remove("urgent");
+        $("timerIcon").textContent = "⏱️";
+        updateMatchHud();
+        loadNextMatchPage();
+        startMatchTimer();
+      } catch (err) {
+        alert("配對啟動失敗：" + (err && err.message ? err.message : err));
+      }
     }
 
     function updateMatchHud() {
       $("streakBadge").textContent = `🔥 連擊次數：${matchGame.streak}`;
       $("streakBadge").classList.toggle("hot", matchGame.streak >= 10);
+
+      /* 暫時註解：固定題數 HUD
       if (matchGame.mode === "count") {
-        $("progressFill").style.width = `${Math.min(100, (matchGame.matchedTotal / matchGame.target) * 100)}%`;
-        $("progressLabel").textContent = `${matchGame.matchedTotal} / ${matchGame.target}`;
+        $("progressFill").style.width = `${Math.min(100, (matchGame.stageMatched / matchGame.stageTarget) * 100)}%`;
+        $("progressLabel").textContent = `${matchGame.stageMatched} / ${matchGame.stageTarget}`;
+        $("matchSubStatus").textContent = `點選配對的中英文`;
       } else {
-        $("progressLabel").textContent = `已配對 ${matchGame.matchedTotal} 組`;
-      }
+      */
+      $("matchBankLabel").textContent = `⚡ 60秒闖關｜第 ${matchGame.stage} 關`;
+      $("progressFill").style.width = `${Math.min(100, (matchGame.stageMatched / matchGame.stageTarget) * 100)}%`;
+      $("progressLabel").textContent = `第 ${matchGame.stage} 關：${matchGame.stageMatched} / ${matchGame.stageTarget}`;
+      $("matchSubStatus").textContent = `總配對 ${matchGame.totalMatched} 組`;
+      /* } */
     }
 
     function loadNextMatchPage() {
-      if (matchGame.ended) return;
-      const pairs = drawFiveDistinctPairs();
+      if (matchGame.ended || matchGame.stagePaused) return;
+      const remain = matchGame.stageTarget - matchGame.stageMatched;
+      const pairCount = Math.max(1, Math.min(5, remain));
+      const pairs = drawDistinctPairs(pairCount);
+      if (!pairs.length) { alert("找不到可用的配對單字！"); return; }
+
       const leftItems = shuffle(pairs.map((p, idx) => ({ id: idx, item: p })));
       const rightItems = shuffle(pairs.map((p, idx) => ({ id: idx, item: p })));
 
+      matchGame.currentPagePairs = pairs.length;
       matchGame.pageMatched = 0;
       matchGame.selectedLeft = null;
       matchGame.selectedRight = null;
@@ -1859,7 +2076,7 @@
       const board = $("board");
       board.innerHTML = "";
 
-      for (let row = 0; row < 5; row++) {
+      for (let row = 0; row < pairs.length; row++) {
         const L = leftItems[row];
         const R = rightItems[row];
 
@@ -1888,7 +2105,7 @@
 
     function onMatchTileTap(e) {
       e.preventDefault();
-      if (!matchGame || matchGame.ended || matchGame.transitioning) return;
+      if (!matchGame || matchGame.ended || matchGame.stagePaused || matchGame.transitioning) return;
       const btn = e.currentTarget;
       if (btn.classList.contains("matched")) return;
 
@@ -1920,7 +2137,8 @@
 
       if (isMatch) {
         matchGame.correctAttempts++;
-        matchGame.matchedTotal++;
+        matchGame.stageMatched++;
+        matchGame.totalMatched++;
         matchGame.pageMatched++;
         matchGame.streak++;
         if (matchGame.streak > matchGame.maxStreak) matchGame.maxStreak = matchGame.streak;
@@ -1930,13 +2148,19 @@
         btnR.classList.add("just-matched", "matched");
         updateMatchHud();
 
-        if (matchGame.mode === "count" && matchGame.matchedTotal >= matchGame.target) {
-          finishMatchGame();
+        if (matchGame.stageMatched >= matchGame.stageTarget) {
+          /* 暫時註解：固定題數結算
+          if (matchGame.mode === "count") {
+            finishMatchGame(false);
+          } else {
+          */
+          onMatchStageCleared();
+          /* } */
           return;
         }
-        if (matchGame.pageMatched >= 5) {
+        if (matchGame.pageMatched >= matchGame.currentPagePairs) {
           matchGame.transitioning = true;
-          setTimeout(() => { if (!matchGame.ended) loadNextMatchPage(); }, 90);
+          setTimeout(() => { if (!matchGame.ended && !matchGame.stagePaused) loadNextMatchPage(); }, 90);
         }
       } else {
         matchGame.streak = 0;
@@ -1956,31 +2180,66 @@
       }
     }
 
+    function onMatchStageCleared() {
+      matchGame.stagePaused = true;
+      cancelAnimationFrame(timerRaf);
+      sfxWin();
+
+      const elapsedSec = (performance.now() - matchGame.stageStartTime) / 1000;
+      const remainSec = Math.max(0, STAGE_LIMIT_SEC - elapsedSec);
+      const nextLv = matchGame.stage + 1;
+      const nextTarget = stageTargetForLevel(nextLv);
+
+      $("stageClearTitle").textContent = `🎉 第 ${matchGame.stage} 關過關！`;
+      $("stageClearInfo").textContent = `成功配對 ${matchGame.stageTarget} 個・還剩 ${remainSec.toFixed(1)} 秒！`;
+      $("stageNextInfo").innerHTML = `下一關：<b>第 ${nextLv} 關</b><br/><b>60 秒</b>內配對 <b>${nextTarget} 個</b>（+4 個）`;
+      $("btnNextStage").textContent = `🚀 開始第 ${nextLv} 關！`;
+      $("stageOverlay").classList.remove("hidden");
+    }
+
+    function proceedNextMatchStage() {
+      if (!matchGame || matchGame.ended) return;
+      sfxTap();
+      matchGame.stage++;
+      matchGame.stageTarget = stageTargetForLevel(matchGame.stage);
+      matchGame.stageMatched = 0;
+      matchGame.stagePaused = false;
+      matchGame.stageStartTime = performance.now();
+      matchGame.lastPulseTime = matchGame.stageStartTime;
+
+      $("stageOverlay").classList.add("hidden");
+      $("timerPill").classList.remove("urgent");
+      updateMatchHud();
+      loadNextMatchPage();
+      startMatchTimer();
+    }
+
     function startMatchTimer() {
       cancelAnimationFrame(timerRaf);
       function tick() {
-        if (!matchGame || matchGame.ended) return;
+        if (!matchGame || matchGame.ended || matchGame.stagePaused) return;
         const nowMs = performance.now();
-        const elapsedMs = nowMs - matchGame.startTime;
+        const elapsedMs = nowMs - matchGame.stageStartTime;
         let intervalMs = 1000, pulseFreq = 330, urgentPulse = false;
 
+        /* 暫時註解：固定題數正計時
         if (matchGame.mode === "count") {
           $("timerText").textContent = formatTimeMs(elapsedMs);
-          const pct = matchGame.matchedTotal / matchGame.target;
+          const pct = matchGame.stageMatched / matchGame.stageTarget;
           if (pct >= 0.8) { intervalMs = 430; pulseFreq = 490; urgentPulse = true; }
           else if (pct >= 0.45) { intervalMs = 680; pulseFreq = 400; }
         } else {
-          const remainSec = matchGame.target - elapsedMs / 1000;
-          $("timerText").textContent = formatCountdown(remainSec);
-          $("progressFill").style.width = `${Math.max(0, (remainSec / matchGame.target) * 100)}%`;
-          if (remainSec <= 10) {
-            $("timerPill").classList.add("urgent");
-            intervalMs = 380; pulseFreq = 520; urgentPulse = true;
-          } else if (remainSec <= 25) {
-            intervalMs = 620; pulseFreq = 410;
-          }
-          if (remainSec <= 0) { finishMatchGame(); return; }
+        */
+        const remainSec = STAGE_LIMIT_SEC - elapsedMs / 1000;
+        $("timerText").textContent = formatCountdown(remainSec);
+        if (remainSec <= 10) {
+          $("timerPill").classList.add("urgent");
+          intervalMs = 380; pulseFreq = 520; urgentPulse = true;
+        } else if (remainSec <= 25) {
+          intervalMs = 620; pulseFreq = 410;
         }
+        if (remainSec <= 0) { finishMatchGame(false); return; }
+        /* } */
 
         if (nowMs - matchGame.lastPulseTime >= intervalMs) {
           matchGame.lastPulseTime = nowMs;
@@ -1988,7 +2247,7 @@
         }
         timerRaf = requestAnimationFrame(tick);
       }
-      timerRaf = requestAnimationFrame(tick);
+      tick();
     }
 
     function finishMatchGame(aborted = false) {
@@ -1997,63 +2256,127 @@
       cancelAnimationFrame(timerRaf);
       if (aborted) { renderHome(); return; }
 
-      sfxWin();
-      const elapsedMs = Math.round(performance.now() - matchGame.startTime);
       const accuracy = matchGame.attempts > 0 ? Math.round((matchGame.correctAttempts / matchGame.attempts) * 100) : 100;
       const now = new Date();
       const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 
+      const bankBucket = records[matchGame.bank] || (records[matchGame.bank] = { count: {}, stage: [], balloonBest: null, survivalBest: null });
+
+      /* 暫時註解：固定題數結算儲存
       if (matchGame.mode === "count") {
+        const elapsedMs = Math.round(performance.now() - matchGame.stageStartTime);
+        sfxWin();
         $("timerText").textContent = formatTimeMs(elapsedMs);
         $("progressFill").style.width = "100%";
+
+        const entry = { timeMs: elapsedMs, score: matchGame.totalMatched, accuracy, maxStreak: matchGame.maxStreak, date: dateStr };
+        const countBucket = bankBucket.count || (bankBucket.count = {});
+        const list = countBucket[matchGame.countTarget] || (countBucket[matchGame.countTarget] = []);
+        const prevBest = list[0];
+        list.push(entry);
+        list.sort((a, b) => a.timeMs - b.timeMs || b.accuracy - a.accuracy);
+        countBucket[matchGame.countTarget] = list.slice(0, 20);
+        saveRecords();
+
+        const isPB = !prevBest || elapsedMs < prevBest.timeMs;
+
+        showResultScreen({
+          pb: isPB,
+          subTitle: `${BANK_META[matchGame.bank].short}・完成 ${matchGame.countTarget} 組用時`,
+          mainNum: formatTimeMs(elapsedMs),
+          details: `準確率 ${accuracy}% ・ 最高連擊 ${matchGame.maxStreak}`,
+          showRank: true,
+          rankMode: "count",
+          rankTarget: matchGame.countTarget,
+          rankBank: matchGame.bank,
+          mistakes: Array.from(matchGame.mistakes.values()),
+          retryFn: startMatchGame
+        });
       } else {
-        $("timerText").textContent = "0:00";
-        $("progressFill").style.width = "0%";
-      }
+      */
+      const clearedStages = matchGame.stage - 1;
+      if (clearedStages > 0) sfxWin();
+      else sfxWrong();
 
-      const entry = { timeMs: elapsedMs, score: matchGame.matchedTotal, accuracy, maxStreak: matchGame.maxStreak, date: dateStr };
-      const bankBucket = records[matchGame.bank] || (records[matchGame.bank] = { count: {}, time: {}, balloonBest: null });
-      const modeBucket = bankBucket[matchGame.mode] || (bankBucket[matchGame.mode] = {});
-      const list = modeBucket[matchGame.target] || (modeBucket[matchGame.target] = []);
-      const prevBest = list[0];
-      list.push(entry);
+      $("timerText").textContent = "0:00";
 
-      if (matchGame.mode === "count") list.sort((a, b) => a.timeMs - b.timeMs || b.accuracy - a.accuracy);
-      else list.sort((a, b) => b.score - a.score || b.accuracy - a.accuracy || b.maxStreak - a.maxStreak);
-
-      modeBucket[matchGame.target] = list.slice(0, 20);
+      const stageList = bankBucket.stage || (bankBucket.stage = []);
+      const prevBest = stageList[0];
+      const entry = {
+        cleared: clearedStages,
+        totalMatched: matchGame.totalMatched,
+        accuracy,
+        maxStreak: matchGame.maxStreak,
+        date: dateStr
+      };
+      stageList.push(entry);
+      stageList.sort((a, b) => b.cleared - a.cleared || b.totalMatched - a.totalMatched || b.accuracy - a.accuracy);
+      bankBucket.stage = stageList.slice(0, 20);
       saveRecords();
 
-      const isPB = !prevBest || (matchGame.mode === "count" ? elapsedMs < prevBest.timeMs : matchGame.matchedTotal > prevBest.score);
+      const isPB = clearedStages > 0 && (
+        !prevBest ||
+        clearedStages > prevBest.cleared ||
+        (clearedStages === prevBest.cleared && matchGame.totalMatched > prevBest.totalMatched)
+      );
 
       showResultScreen({
         pb: isPB,
-        subTitle: `${BANK_META[matchGame.bank].short}・${matchGame.mode === "count" ? `完成 ${matchGame.target} 組用時` : `限時 ${matchGame.target} 秒配對`}`,
-        mainNum: matchGame.mode === "count" ? formatTimeMs(elapsedMs) : `${matchGame.matchedTotal} 組`,
-        details: `準確率 ${accuracy}% ・ 最高連擊 ${matchGame.maxStreak}`,
+        pbText: `🏆 新紀錄！一口氣通過 ${clearedStages} 關！`,
+        subTitle: `${BANK_META[matchGame.bank].short}・60秒限時闖關`,
+        mainNum: `通過 ${clearedStages} 關`,
+        details: `止步第 ${matchGame.stage} 關（${matchGame.stageMatched}/${matchGame.stageTarget}） ・ 總配對 ${matchGame.totalMatched} 組 ・ 準確率 ${accuracy}%`,
         showRank: true,
-        rankInfo: { bank: matchGame.bank, mode: matchGame.mode, target: matchGame.target },
+        rankMode: "stage",
+        rankTarget: null,
+        rankBank: matchGame.bank,
         mistakes: Array.from(matchGame.mistakes.values()),
         retryFn: startMatchGame
       });
+      /* } */
     }
 
     // =====================================================
-    // 7. 氣球拼字遊戲（可愛小熊 4 顆氣球・限錯 4 次）
+    // 7. 氣球拼字遊戲（10題任務 / 無盡3命生存賽 ＋ 熊熊戰績）
     // =====================================================
     const HM_TOTAL = 10;
+    const HM_SURVIVAL_LIVES = 3;
     const HM_MAX_WRONG = 4;
 
-    function startBalloonGame() {
-      const pool = shuffle(currentVocab().filter(w => /[a-z]/i.test(w.en)));
-      if (!pool.length) return;
+    function openBalloonSetup() {
+      sfxTap();
+      showScreen("screenBalloonSetup");
+      $("progressFill").style.width = "0%";
+      $("progressLabel").textContent = "選擇救援模式";
+      $("timerIcon").textContent = "🎈";
+      $("timerPill").classList.remove("urgent");
+      $("timerText").textContent = "4顆";
+      $("hmSetupBankBadge").textContent = BANK_META[config.bank].label;
+
+      const bankRec = records[config.bank] || {};
+      $("hmSurvDesc").textContent = bankRec.survivalBest
+        ? `摔暈 3 隻小熊結束｜最高紀錄：救出 ${bankRec.survivalBest.saved} 隻`
+        : `摔暈 3 隻熊熊就結束，看你最多救出幾隻！`;
+    }
+
+    function startBalloonGame(mode = "ten") {
+      const eligible = currentVocab().filter(w => /[a-z]/i.test(w.en));
+      if (!eligible.length) return;
       getAudioCtx();
       sfxTap();
 
+      const pool = shuffle(eligible);
       hmGame = {
-        words: pool.slice(0, Math.min(HM_TOTAL, pool.length)),
+        mode,
+        pool,
+        words: mode === "ten" ? pool.slice(0, Math.min(HM_TOTAL, pool.length)) : [],
+        currentWord: null,
         index: 0,
-        score: 0,
+        saved: 0,
+        killed: 0,
+        combo: 0,
+        maxCombo: 0,
+        outcomes: [],
         hintsLeft: 3,
         mistakes: [],
         guessed: new Set(),
@@ -2062,6 +2385,7 @@
       };
 
       showScreen("screenBalloon");
+      $("hmHeaderTitle").textContent = mode === "ten" ? "🎈 氣球拼字（10題救援）" : "🔥 氣球拼字（3命生存賽）";
       buildHmKeyboard();
       loadHmRound();
     }
@@ -2080,7 +2404,16 @@
     }
 
     function loadHmRound() {
-      const item = hmGame.words[hmGame.index];
+      let item;
+      if (hmGame.mode === "ten") {
+        item = hmGame.words[hmGame.index];
+      } else {
+        if (!hmGame.pool.length) {
+          hmGame.pool = shuffle(currentVocab().filter(w => /[a-z]/i.test(w.en)));
+        }
+        item = hmGame.pool.pop();
+      }
+      hmGame.currentWord = item;
       hmGame.guessed = new Set();
       hmGame.wrongCount = 0;
       hmGame.roundDone = false;
@@ -2093,8 +2426,15 @@
       $("btnHmHint").disabled = hmGame.hintsLeft <= 0;
       $("btnHmHint").style.opacity = hmGame.hintsLeft > 0 ? "1" : "0.45";
 
-      $("progressFill").style.width = `${(hmGame.index / hmGame.words.length) * 100}%`;
-      $("progressLabel").textContent = `第 ${hmGame.index + 1} / ${hmGame.words.length} 題`;
+      if (hmGame.mode === "ten") {
+        $("progressFill").style.width = `${(hmGame.index / hmGame.words.length) * 100}%`;
+        $("progressLabel").textContent = `第 ${hmGame.index + 1} / ${hmGame.words.length} 題`;
+      } else {
+        const livesLeft = Math.max(0, HM_SURVIVAL_LIVES - hmGame.killed);
+        $("progressFill").style.width = `${(livesLeft / HM_SURVIVAL_LIVES) * 100}%`;
+        $("progressLabel").textContent = `第 ${hmGame.index + 1} 隻小熊 ・ 剩餘命：${"❤️".repeat(livesLeft)}`;
+      }
+
       $("timerIcon").textContent = "🎈";
       $("timerPill").classList.remove("urgent");
 
@@ -2124,14 +2464,19 @@
 
     function updateHmStatus() {
       const remain = HM_MAX_WRONG - hmGame.wrongCount;
-      $("hmStatusText").textContent = `第 ${hmGame.index + 1} / ${hmGame.words.length} 題 ・ 剩餘氣球：${remain} 顆`;
-      $("hmScoreText").textContent = `答對：${hmGame.score}`;
+      if (hmGame.mode === "ten") {
+        $("hmStatusText").textContent = `第 ${hmGame.index + 1} / ${hmGame.words.length} 題 ・ 剩餘氣球：${remain} 顆`;
+      } else {
+        const livesLeft = Math.max(0, HM_SURVIVAL_LIVES - hmGame.killed);
+        $("hmStatusText").textContent = `連救 ${hmGame.combo} 隻 ・ 剩 ${"❤️".repeat(livesLeft) || "💔"}`;
+      }
+      $("hmScoreText").textContent = `🐻 救${hmGame.saved} / 😵 殺${hmGame.killed}`;
       $("timerText").textContent = `${remain}/${HM_MAX_WRONG}`;
       $("timerPill").classList.toggle("urgent", remain <= 1);
     }
 
     function renderHmSlots(revealAll = false) {
-      const item = hmGame.words[hmGame.index];
+      const item = hmGame.currentWord;
       const box = $("hmSlots");
       box.innerHTML = "";
       let allSolved = true;
@@ -2167,7 +2512,7 @@
       if (!hmGame || hmGame.roundDone || hmGame.guessed.has(letter)) return;
       hmGame.guessed.add(letter);
 
-      const item = hmGame.words[hmGame.index];
+      const item = hmGame.currentWord;
       const targetLower = item.en.toLowerCase();
       const keyBtn = document.querySelector(`#hmKbd .hm-key[data-letter="${letter}"]`);
       if (keyBtn) keyBtn.disabled = true;
@@ -2178,11 +2523,15 @@
         const solved = renderHmSlots(false);
         if (solved) {
           hmGame.roundDone = true;
-          hmGame.score++;
+          hmGame.saved++;
+          hmGame.combo++;
+          if (hmGame.combo > hmGame.maxCombo) hmGame.maxCombo = hmGame.combo;
+          hmGame.outcomes.push("win");
+
           updateBalloonGraphic("win");
           updateHmStatus();
           $("hmMsg").style.color = "#15803D";
-          $("hmMsg").textContent = `🎉 太棒了！拼對「${item.en}」`;
+          $("hmMsg").textContent = `🎉 救下熊熊！拼對「${item.en}」`;
           sfxWin();
           speakWord(item.en);
           showHmNextBtn();
@@ -2191,18 +2540,23 @@
         if (keyBtn) keyBtn.classList.add("bad");
         hmGame.wrongCount++;
         sfxWrong();
-        updateHmStatus();
 
         if (hmGame.wrongCount >= HM_MAX_WRONG) {
           hmGame.roundDone = true;
+          hmGame.killed++;
+          hmGame.combo = 0;
+          hmGame.outcomes.push("lose");
           hmGame.mistakes.push(item);
+
           updateBalloonGraphic("lose");
+          updateHmStatus();
           renderHmSlots(true);
           $("hmMsg").style.color = "#E11D48";
-          $("hmMsg").textContent = `氣球飛光啦～正確拼字是：${item.en}`;
+          $("hmMsg").textContent = `😵 這隻熊熊摔暈了！正確拼字：${item.en}`;
           speakWord(item.en);
           showHmNextBtn();
         } else {
+          updateHmStatus();
           updateBalloonGraphic("normal");
         }
       }
@@ -2210,13 +2564,16 @@
 
     function showHmNextBtn() {
       const btn = $("btnHmNext");
-      btn.textContent = hmGame.index + 1 >= hmGame.words.length ? "查看總成績 ➜" : "下一題 ➜";
+      const isEnd = hmGame.mode === "ten"
+        ? (hmGame.index + 1 >= hmGame.words.length)
+        : (hmGame.killed >= HM_SURVIVAL_LIVES);
+      btn.textContent = isEnd ? "查看熊熊戰績 ➜" : "下一隻熊熊 ➜";
       btn.classList.remove("hidden");
     }
 
     function useHmHint() {
       if (!hmGame || hmGame.roundDone || hmGame.hintsLeft <= 0) return;
-      const item = hmGame.words[hmGame.index];
+      const item = hmGame.currentWord;
       const unguessed = [...new Set(item.en.toLowerCase().replace(/[^a-z]/g, "").split(""))]
         .filter(c => !hmGame.guessed.has(c));
       if (!unguessed.length) return;
@@ -2229,31 +2586,73 @@
       guessHmLetter(unguessed[Math.floor(Math.random() * unguessed.length)]);
     }
 
+    function getBearRankInfo(mode, saved, killed) {
+      if (mode === "ten") {
+        if (killed === 0) return { text: "🏆 熊熊守護神（完美零傷亡！）", cls: "hero" };
+        if (saved >= 8) return { text: "🌟 氣球救援隊長！", cls: "hero" };
+        if (saved >= 5) return { text: "🎈 勇敢小飛行員", cls: "good" };
+        return { text: "💥 熊熊終結者 😂（快再救回來！）", cls: "oops" };
+      } else {
+        if (saved >= 15) return { text: "🏆 傳說級熊熊守護神！", cls: "hero" };
+        if (saved >= 8) return { text: "🌟 氣球救援隊長！", cls: "hero" };
+        if (saved >= 4) return { text: "🎈 勇敢小飛行員", cls: "good" };
+        return { text: "💥 熊熊終結者 😂（再挑戰一次！）", cls: "oops" };
+      }
+    }
+
     function nextHmRound() {
       sfxTap();
       hmGame.index++;
-      if (hmGame.index >= hmGame.words.length) {
+      const isEnd = hmGame.mode === "ten"
+        ? (hmGame.index >= hmGame.words.length)
+        : (hmGame.killed >= HM_SURVIVAL_LIVES);
+
+      if (isEnd) {
         $("progressFill").style.width = "100%";
 
         const now = new Date();
         const dateStr = `${now.getMonth() + 1}/${now.getDate()}`;
-        const bankBucket = records[config.bank] || (records[config.bank] = { count: {}, time: {}, balloonBest: null });
-        const prevBest = bankBucket.balloonBest;
-        const isPB = !prevBest || hmGame.score > prevBest.score;
-        if (isPB) {
-          bankBucket.balloonBest = { score: hmGame.score, date: dateStr };
-          saveRecords();
+        const bankBucket = records[config.bank] || (records[config.bank] = { count: {}, stage: [], balloonBest: null, survivalBest: null });
+
+        let isPB = false;
+        if (hmGame.mode === "ten") {
+          const prev = bankBucket.balloonBest;
+          isPB = !prev || hmGame.saved > prev.saved;
+          if (isPB) {
+            bankBucket.balloonBest = { saved: hmGame.saved, killed: hmGame.killed, date: dateStr };
+            saveRecords();
+          }
+        } else {
+          const prev = bankBucket.survivalBest;
+          isPB = hmGame.saved > 0 && (!prev || hmGame.saved > prev.saved);
+          if (isPB) {
+            bankBucket.survivalBest = { saved: hmGame.saved, date: dateStr };
+            saveRecords();
+          }
         }
 
+        const totalPlayed = hmGame.saved + hmGame.killed;
+        const pct = totalPlayed ? Math.round((hmGame.saved / totalPlayed) * 100) : 0;
+
         showResultScreen({
-          pb: isPB || hmGame.score === hmGame.words.length,
-          pbText: hmGame.score === hmGame.words.length ? "🌟 滿分過關！氣球小熊好開心！" : "🏆 打破氣球拼字個人最佳紀錄！",
-          subTitle: `${BANK_META[config.bank].short}・氣球拼字 10 題成績`,
-          mainNum: `${hmGame.score} / ${hmGame.words.length}`,
-          details: `正確率 ${Math.round((hmGame.score / hmGame.words.length) * 100)}%（限錯 4 次）`,
+          pb: isPB || (hmGame.mode === "ten" && hmGame.killed === 0),
+          pbText: (hmGame.mode === "ten" && hmGame.killed === 0)
+            ? "🌟 完美救援！一隻熊熊都沒摔暈！"
+            : `🏆 刷新個人最佳！共救出 ${hmGame.saved} 隻熊熊！`,
+          subTitle: `${BANK_META[config.bank].short}・${hmGame.mode === "ten" ? "氣球拼字 10 題救援" : "氣球拼字 3 命生存賽"}`,
+          mainNum: `救出 ${hmGame.saved} 隻`,
+          details: `殺死了 ${hmGame.killed} 隻熊熊 ・ 成功率 ${pct}%（限錯 4 次）`,
+          bearInfo: {
+            mode: hmGame.mode,
+            saved: hmGame.saved,
+            killed: hmGame.killed,
+            maxCombo: hmGame.maxCombo,
+            outcomes: hmGame.outcomes
+          },
           showRank: false,
           mistakes: hmGame.mistakes,
-          retryFn: startBalloonGame
+          retryLabel: "🔁 再挑戰一次",
+          retryFn: () => startBalloonGame(hmGame.mode)
         });
       } else {
         loadHmRound();
@@ -2430,9 +2829,28 @@
       $("resDetails").textContent = opts.details;
       $("btnRetry").textContent = opts.retryLabel || "再戰一局";
 
-      if (opts.showRank && opts.rankInfo) {
+      if (opts.bearInfo) {
+        const b = opts.bearInfo;
+        const rank = getBearRankInfo(b.mode, b.saved, b.killed);
+        $("resBearBox").classList.remove("hidden");
+        $("resBearRank").textContent = rank.text;
+        $("resBearRank").className = `bear-rank-badge ${rank.cls}`;
+        $("resBearSummary").textContent = `救出 ${b.saved} 隻小熊 ・ 殺死了 ${b.killed} 隻熊熊！`;
+
+        if (b.outcomes.length <= 24) {
+          $("resBearIcons").innerHTML = b.outcomes.map(o => `<span>${o === "win" ? "🐻" : "😵"}</span>`).join("");
+        } else {
+          $("resBearIcons").innerHTML = `<span>🐻 × ${b.saved}</span><span style="margin-left:10px;">😵 × ${b.killed}</span>`;
+        }
+        $("resBearCombo").textContent = `🔥 最高連續救援：${b.maxCombo} 隻`;
+      } else {
+        $("resBearBox").classList.add("hidden");
+      }
+
+      if (opts.showRank) {
         $("resRankBox").classList.remove("hidden");
-        renderRankList($("resRankList"), opts.rankInfo.bank, opts.rankInfo.mode, opts.rankInfo.target);
+        $("resRankTitle").textContent = /* opts.rankMode === "stage" ? */ "🏆 60秒限時闖關排行榜" /* : `🏆 固定 ${opts.rankTarget} 題最快紀錄` */;
+        renderRankList($("resRankList"), opts.rankBank, opts.rankMode, opts.rankTarget);
       } else {
         $("resRankBox").classList.add("hidden");
       }
@@ -2461,15 +2879,7 @@
     // =====================================================
     function parseCustomJson(rawText) {
       const parsed = JSON.parse((rawText || "").trim());
-      if (!Array.isArray(parsed)) return null;
-      const list = parsed
-        .map(x => ({
-          en: String(x.en || "").trim(),
-          ch: String(x.ch || "").trim(),
-          詞性: String(x["詞性"] || x.pos || "n.").trim()
-        }))
-        .filter(x => x.en && x.ch);
-      return list.length >= 8 ? list : null;
+      return sanitizeVocabList(parsed);
     }
 
     // 底部三頁導覽
@@ -2485,24 +2895,29 @@
       tab.onclick = () => { sfxTap(); config.bank = tab.dataset.bank; saveConfig(); renderRecordsPage(); };
     });
 
-    // 成績頁配對模式切換
+    /* 暫時註解：固定題數成績頁與設定頁切換事件
     document.querySelectorAll("#recModeGroup .seg-btn").forEach(btn => {
       btn.onclick = () => { sfxTap(); config.mode = btn.dataset.mode; saveConfig(); renderRecordsPage(); };
     });
-
-    // 配對設定頁
-    $("btnGoMatchSetup").onclick = openMatchSetup;
-    $("btnBackFromMatchSetup").onclick = () => { sfxTap(); renderHome(); };
     document.querySelectorAll("#modeGroup .seg-btn").forEach(btn => {
       btn.onclick = () => { sfxTap(); config.mode = btn.dataset.mode; saveConfig(); openMatchSetup(); };
     });
+    */
+
+    // 配對設定與進行
+    $("btnGoMatchSetup").onclick = openMatchSetup;
+    $("btnBackFromMatchSetup").onclick = () => { sfxTap(); renderHome(); };
     $("btnStartMatch").onclick = startMatchGame;
+    $("btnNextStage").onclick = proceedNextMatchStage;
     $("btnQuitMatch").onclick = () => finishMatchGame(true);
 
-    // 氣球拼字遊戲
-    $("btnGoBalloon").onclick = startBalloonGame;
+    // 氣球拼字設定與遊戲
+    $("btnGoBalloonSetup").onclick = openBalloonSetup;
+    $("btnBackFromHmSetup").onclick = () => { sfxTap(); renderHome(); };
+    $("btnStartHmTen").onclick = () => startBalloonGame("ten");
+    $("btnStartHmSurvival").onclick = () => startBalloonGame("survival");
     $("btnQuitHm").onclick = () => { sfxTap(); stopSpeech(); renderHome(); };
-    $("btnHmSpeak").onclick = () => { if (hmGame && hmGame.words[hmGame.index]) speakWord(hmGame.words[hmGame.index].en); };
+    $("btnHmSpeak").onclick = () => { if (hmGame && hmGame.currentWord) speakWord(hmGame.currentWord.en); };
     $("btnHmHint").onclick = useHmHint;
     $("btnHmNext").onclick = nextHmRound;
 
@@ -2586,8 +3001,11 @@
     };
 
     $("btnClearRecords").onclick = () => {
-      if (confirm("確定要清除所有字庫的排行榜與每日練習紀錄嗎？")) {
-        records = { basic: { count: {}, time: {}, balloonBest: null }, gept: { count: {}, time: {}, balloonBest: null } };
+      if (confirm("確定要清除所有字庫的排行榜與每日紀錄嗎？")) {
+        records = {
+          basic: { count: {}, stage: [], balloonBest: null, survivalBest: null },
+          gept: { count: {}, stage: [], balloonBest: null, survivalBest: null }
+        };
         dailyStore = { basic: null, gept: null };
         saveRecords();
         saveDaily();
