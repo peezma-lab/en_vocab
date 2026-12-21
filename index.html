@@ -413,130 +413,40 @@
     }
     .speak-btn:active { transform: scale(0.95); }
 
-    /* 四大城池進度地圖 */
-    .world-map {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 4px;
-      margin: 6px 0;
-    }
-    .world-node {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      position: relative;
-      gap: 4px;
-    }
-    .world-node:not(:last-child)::after {
-      content: "";
-      position: absolute;
-      top: 21px;
-      left: 55%;
-      width: 90%;
-      height: 4px;
-      background: var(--track);
-      border-radius: 999px;
-      z-index: 0;
-    }
-    .world-node.done:not(:last-child)::after {
-      background: #4ADE80;
-    }
-    .world-circle {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: #F1F5F9;
-      border: 2.5px solid #CBD5E1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 21px;
-      position: relative;
-      z-index: 1;
-      filter: grayscale(0.75);
-      opacity: 0.72;
-    }
-    .world-node.done .world-circle {
-      background: var(--gold-soft);
-      border-color: var(--gold);
-      filter: none;
-      opacity: 1;
-      box-shadow: 0 3px 0 #FCD34D;
-    }
-    .world-node.just-won .world-circle {
-      animation: castlePop 0.55s ease;
-    }
-    .world-flag {
-      position: absolute;
-      top: -6px;
-      right: -5px;
-      font-size: 13px;
-      display: none;
-    }
-    .world-node.done .world-flag { display: block; }
-    .world-name {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--text-sub);
-      line-height: 1.2;
-    }
-    .world-node.done .world-name { color: #B45309; }
-    .world-badge-txt {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-sub);
-    }
-    .world-node.done .world-badge-txt { color: #15803D; }
-
-    @keyframes castlePop {
-      0% { transform: scale(0.75); }
-      55% { transform: scale(1.22); }
-      100% { transform: scale(1); }
-    }
-
-    /* 關卡列表預覽（設定頁） */
-    .stage-preview-list {
-      display: flex;
-      flex-direction: column;
+    /* 十關一覽列表（簡潔 2×5） */
+    .stage-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
-    .world-preview-card {
+    .stage-chip {
       background: var(--bg);
       border: 1.5px solid var(--card-border);
-      border-radius: 14px;
-      padding: 9px 11px;
-    }
-    .wp-head {
+      border-radius: 12px;
+      padding: 8px 10px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       font-size: 13px;
-      font-weight: 900;
-      margin-bottom: 5px;
+      font-weight: 800;
+      color: var(--text);
     }
-    .wp-stages {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-    }
-    .wp-chip {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 9px;
-      padding: 5px 4px;
-      text-align: center;
-      font-size: 11px;
-      font-weight: 700;
-      line-height: 1.3;
-    }
-    .wp-chip.boss {
+    .stage-chip.trophy {
       background: var(--gold-soft);
       border-color: #FCD34D;
       color: #92400E;
     }
+    .stage-chip-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stage-chip-right {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+    .stage-chip.trophy .stage-chip-right { color: #B45309; }
 
     /* 配對盤面：5列2欄 */
     .board {
@@ -572,17 +482,22 @@
       flex-direction: column;
       gap: 10px;
     }
-    .stage-modal.castle-win {
+    .stage-modal.grand-win {
       border-color: var(--gold);
-      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 52%);
+      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 55%);
       box-shadow: 0 6px 0 #FCD34D;
     }
-    .stage-stars {
-      font-size: 32px;
-      letter-spacing: 6px;
-      line-height: 1;
+    .reward-icon-hero {
+      font-size: 54px;
+      line-height: 1.05;
+      animation: rewardPop 0.55s ease;
     }
-    .castle-badge-pill {
+    .reward-sub-icons {
+      font-size: 24px;
+      letter-spacing: 5px;
+      line-height: 1.1;
+    }
+    .reward-badge-pill {
       display: inline-block;
       margin: 0 auto;
       padding: 4px 12px;
@@ -593,6 +508,44 @@
       font-size: 13px;
       font-weight: 900;
     }
+    .medal-ribbon {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 8px;
+      background: var(--bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 12px;
+    }
+    .medal-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #E2E8F0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      opacity: 0.45;
+      filter: grayscale(0.9);
+    }
+    .medal-dot.earned {
+      background: #FEF3C7;
+      border: 1.5px solid #F59E0B;
+      opacity: 1;
+      filter: none;
+    }
+    .medal-dot.latest {
+      animation: rewardPop 0.6s ease;
+      box-shadow: 0 0 0 2px #FCD34D;
+    }
+    @keyframes rewardPop {
+      0% { transform: scale(0.65); }
+      55% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
     .rule-box {
       background: var(--primary-soft);
       border: 1.5px solid #BFDBFE;
@@ -615,7 +568,7 @@
       text-align: center;
     }
 
-    /* 輕量純 CSS 攻城彩紙（30 片，GPU 加速） */
+    /* 輕量純 CSS 彩紙（30 片，GPU 加速） */
     .confetti-layer {
       position: fixed;
       inset: 0;
@@ -993,7 +946,7 @@
       </div>
       <div class="timer-pill hidden" id="timerPill">
         <span id="timerIcon">⏱️</span>
-        <span id="timerText">0:50</span>
+        <span id="timerText">0:45</span>
       </div>
       <button class="icon-btn" id="btnMute" title="音效開關">🔊</button>
     </div>
@@ -1049,11 +1002,11 @@
             <div class="mc-left">
               <div class="mc-icon">⚡</div>
               <div>
-                <div class="mc-title">城池配對闖關</div>
-                <div class="mc-desc" id="homeMatchDesc">4 座城池 × 12 關，挑戰星際傳奇！</div>
+                <div class="mc-title">限時配對闖關</div>
+                <div class="mc-desc" id="homeMatchDesc">從 Lv.1 挑戰到 Lv.10，收集獎章與獎盃！</div>
               </div>
             </div>
-            <span class="mc-go">去攻城 ›</span>
+            <span class="mc-go">去挑戰 ›</span>
           </button>
         </div>
       </div>
@@ -1070,11 +1023,6 @@
         <button class="bank-tab" data-bank="gept" style="padding:8px;">
           <span class="bt-title" style="font-size:14px;">🎓 GEPT 單字成績</span>
         </button>
-      </div>
-
-      <div class="card-box">
-        <h3>🏅 已攻克城池徽章</h3>
-        <div class="world-map" id="recCastleMap"></div>
       </div>
 
       <div class="card-box">
@@ -1110,7 +1058,7 @@
       </div>
 
       <div class="card-box">
-        <h3>⚡ 城池配對闖關排行榜</h3>
+        <h3>⚡ 限時配對闖關排行榜</h3>
         <div class="rank-list" id="recRankList"></div>
       </div>
     </div>
@@ -1152,8 +1100,8 @@
       <div class="card-box">
         <h3>🗑️ 進度與紀錄管理</h3>
         <button class="secondary-btn" id="btnResetProgress" style="margin-bottom:8px; color:var(--primary-dark);">🔄 重置目前字庫學習進度（保留排行榜）</button>
-        <div class="hint-text" style="margin-bottom:10px;">只清除「本日單字輪詢」與「氣球拼字已掌握／待加強」狀態，排行榜與城池徽章會保留。</div>
-        <button class="secondary-btn" id="btnClearRecords" style="color:#E11D48; border-color:#FECDD3; background:#FFF1F2;">清除所有排行榜、徽章與每日紀錄</button>
+        <div class="hint-text" style="margin-bottom:10px;">只清除「本日單字輪詢」與「氣球拼字已掌握／待加強」狀態，排行榜紀錄會保留。</div>
+        <button class="secondary-btn" id="btnClearRecords" style="color:#E11D48; border-color:#FECDD3; background:#FFF1F2;">清除所有排行榜與每日紀錄</button>
       </div>
     </div>
 
@@ -1201,58 +1149,60 @@
     </div>
 
     <!-- ===================================== -->
-    <!-- 獨立頁面：城池配對闖關地圖與說明 -->
+    <!-- 獨立頁面：限時配對十關出發頁 -->
     <!-- ===================================== -->
     <div class="panel hidden" id="screenMatchSetup">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h2 class="game-title" style="margin:0;">⚡ 城池配對闖關</h2>
+        <h2 class="game-title" style="margin:0;">⚡ 限時配對闖關</h2>
         <button class="secondary-btn" id="btnBackFromMatchSetup" style="width:auto; padding:7px 14px;">← 返回</button>
       </div>
 
       <div class="card-box">
         <h3>
-          <span>四大城池進度</span>
+          <span>連續十關挑戰（Lv.1～Lv.10）</span>
           <span class="pos-pill" id="setupBankBadge">小學基本</span>
         </h3>
-        <div class="world-map" id="setupCastleMap"></div>
-        <div class="hint-text" id="setupBestHint" style="margin-top:8px; text-align:center; color:var(--accent-dark);"></div>
+        <div class="rule-box" style="margin-bottom:10px;">
+          🎯 每次從 <b>Lv.1</b> 開始連續闖關，過一關就往下一關邁進，收集滿滿獎章與獎盃！
+        </div>
+        <div class="hint-text" id="setupBestHint" style="text-align:center; color:var(--accent-dark);"></div>
       </div>
 
-      <button class="primary-btn" id="btnStartMatch">🚀 從第 1 關（1-1）出發！</button>
+      <button class="primary-btn" id="btnStartMatch">🚀 從 Lv.1 開始挑戰！</button>
 
       <div class="card-box">
-        <h3>🗺️ 關卡難度一覽（每 3 關攻下一城）</h3>
-        <div class="stage-preview-list" id="stagePreviewList"></div>
+        <h3>🏆 10 關難度一覽</h3>
+        <div class="stage-preview-grid" id="stagePreviewList"></div>
       </div>
     </div>
 
     <!-- ===================================== -->
-    <!-- 遊戲 1：城池配對闖關進行中 -->
+    <!-- 遊戲 1：限時配對十關進行中 -->
     <!-- ===================================== -->
     <div id="screenMatch" class="hidden" style="flex:1; display:flex; flex-direction:column; min-height:0; position:relative;">
       <div class="header-info">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h1 class="game-title" id="matchBankLabel">🌿 1-1｜青青草原</h1>
+          <h1 class="game-title" id="matchBankLabel">⚡ Lv.1｜單字配對</h1>
           <button class="secondary-btn" id="btnQuitMatch" style="width:auto; padding:5px 12px; font-size:12px;">結束回首頁</button>
         </div>
         <div class="stats-row">
-          <span class="streak-badge" id="streakBadge">🔥 連擊次數：0</span>
+          <span class="streak-badge" id="streakBadge">🔥 連擊：0</span>
           <span id="matchSubStatus" style="font-size:12px;">總配對 0 組</span>
         </div>
       </div>
       <div class="board" id="board"></div>
 
-      <!-- 過關彈層（一般小關 / 攻克城池大慶祝） -->
+      <!-- 關卡中間連接畫面（成功、獎章、獎盃勉勵圖示） -->
       <div class="stage-overlay hidden" id="stageOverlay">
         <div class="stage-modal" id="stageModal">
-          <div style="font-size:38px;" id="stageClearIcon">🎉</div>
-          <div class="stage-stars" id="stageClearStars">⭐⭐⭐</div>
-          <div class="castle-badge-pill hidden" id="stageCastleBadge">🏅 獲得稱號：草原勇士</div>
-          <div style="font-size:22px; font-weight:900; color:#15803D;" id="stageClearTitle">1-1 過關！</div>
+          <div class="reward-icon-hero" id="stageClearIcon">🏆</div>
+          <div class="reward-sub-icons" id="stageSubIcons">⭐ 🎖️ ⭐</div>
+          <div class="reward-badge-pill" id="stageRewardBadge">🏅 獲得：閃亮小獎章</div>
+          <div style="font-size:22px; font-weight:900; color:#15803D;" id="stageClearTitle">Lv.1 過關！</div>
           <div style="font-size:13.5px; color:var(--text-sub); font-weight:700;" id="stageClearInfo">剩餘 15.2 秒・準確率 100%</div>
-          <div class="world-map hidden" id="overlayCastleMap"></div>
-          <div class="rule-box" style="text-align:center; margin:2px 0;" id="stageNextInfo">下一關：1-2（55 秒配對 20 組）</div>
-          <button class="primary-btn" id="btnNextStage">🚀 開始下一關！</button>
+          <div class="medal-ribbon" id="stageMedalRibbon"></div>
+          <div class="rule-box" style="text-align:center; margin:2px 0;" id="stageNextInfo">下一關：Lv.2（52 秒配對 20 題）</div>
+          <button class="primary-btn" id="btnNextStage">🚀 開始 Lv.2！</button>
         </div>
       </div>
     </div>
@@ -1438,7 +1388,7 @@
       </div>
 
       <div class="card-box hidden" id="resRankBox">
-        <h3>🏆 城池配對闖關排行榜</h3>
+        <h3>🏆 限時配對闖關排行榜</h3>
         <div class="rank-list" id="resRankList"></div>
       </div>
 
@@ -1692,49 +1642,22 @@
     const STORAGE_DAILY = "en_vocab_daily_v1";
     const STORAGE_PROGRESS = "en_vocab_progress_v1";
 
-    // 四大城池 × 3 關 = 12 關鋸齒狀難度曲線
-    const WORLDS = [
-      { id: 1, icon: "🌿", name: "青青草原", badge: "草原勇士" },
-      { id: 2, icon: "🏰", name: "陽光小鎮", badge: "小鎮快手" },
-      { id: 3, icon: "⛰️", name: "雲端山脈", badge: "山脈大師" },
-      { id: 4, icon: "🚀", name: "星際城堡", badge: "星際傳奇" }
-    ];
-
+    // 套用日文版十關規則（Lv.1 ~ Lv.10，含專屬獎章／獎盃勉勵圖示）
     const MATCH_STAGES = [
-      // 第 1 城：青青草原（入門熱身）
-      { world: 1, code: "1-1", pairs: 15, limit: 50, boss: false, label: "青青草原" },
-      { world: 1, code: "1-2", pairs: 20, limit: 55, boss: false, label: "青青草原" },
-      { world: 1, code: "1-3", pairs: 25, limit: 60, boss: true,  label: "草原守門關" },
-      // 第 2 城：陽光小鎮（快閃提速）
-      { world: 2, code: "2-1", pairs: 15, limit: 35, boss: false, label: "陽光小鎮" },
-      { world: 2, code: "2-2", pairs: 20, limit: 45, boss: false, label: "陽光小鎮" },
-      { world: 2, code: "2-3", pairs: 25, limit: 50, boss: true,  label: "小鎮鐘樓關" },
-      // 第 3 城：雲端山脈（心跳高手區）
-      { world: 3, code: "3-1", pairs: 20, limit: 38, boss: false, label: "雲端山脈" },
-      { world: 3, code: "3-2", pairs: 25, limit: 45, boss: false, label: "雲端山脈" },
-      { world: 3, code: "3-3", pairs: 30, limit: 50, boss: true,  label: "山頂巨龍關" },
-      // 第 4 城：星際城堡（王者極限區）
-      { world: 4, code: "4-1", pairs: 20, limit: 30, boss: false, label: "星際城堡" },
-      { world: 4, code: "4-2", pairs: 25, limit: 36, boss: false, label: "星際城堡" },
-      { world: 4, code: "4-3", pairs: 30, limit: 40, boss: true,  label: "魔王傳奇關" }
+      { level: 1,  code: "Lv.1",  pairs: 15, limit: 45, icon: "🎉", subIcons: "⭐ ✨ ⭐",      badge: "🎊 好棒的開始！",         praise: "踏出第一步超棒的，繼續加油！" },
+      { level: 2,  code: "Lv.2",  pairs: 20, limit: 52, icon: "🎖️", subIcons: "⭐ 🎖️ ⭐",     badge: "🎖️ 獲得：順手小獎章",     praise: "手速越來越順囉，表現很讚！" },
+      { level: 3,  code: "Lv.3",  pairs: 25, limit: 55, icon: "🥉", subIcons: "✨ 🥉 ✨",      badge: "🥉 獲得：銅牌小勇士",     praise: "太厲害了，拿到銅牌囉！" },
+      { level: 4,  code: "Lv.4",  pairs: 30, limit: 60, icon: "🏅", subIcons: "⭐ 🏅 ⭐",      badge: "🏅 獲得：閃亮榮譽章",     praise: "節奏抓得超穩，給你拍拍手！" },
+      { level: 5,  code: "Lv.5",  pairs: 35, limit: 65, icon: "🥈", subIcons: "🎖️ 🥈 🎖️",    badge: "🥈 獲得：銀牌小達人",     praise: "已經闖過一半啦，銀牌到手！" },
+      { level: 6,  code: "Lv.6",  pairs: 40, limit: 68, icon: "🥇", subIcons: "✨ 🥇 ✨",      badge: "🥇 獲得：金牌小飛俠",     praise: "眼明手快！耀眼金牌屬於你！" },
+      { level: 7,  code: "Lv.7",  pairs: 45, limit: 72, icon: "🏆", subIcons: "🏅 🏆 🏅",     badge: "🏆 獲得：疾速小獎盃",     praise: "速度飛快，第一個獎盃到手！" },
+      { level: 8,  code: "Lv.8",  pairs: 50, limit: 75, icon: "🏆", subIcons: "⚡ 🏆 ⚡",      badge: "🏆 獲得：閃電冠軍盃",     praise: "不可思議的反應力，太強了！" },
+      { level: 9,  code: "Lv.9",  pairs: 55, limit: 77, icon: "🏆", subIcons: "👑 🏆 👑",     badge: "👑 獲得：超級大師盃",     praise: "只差最後一關就能全破啦！" },
+      { level: 10, code: "Lv.10", pairs: 60, limit: 78, icon: "👑", subIcons: "🏆 🥇 🎖️ 🏆", badge: "👑 榮獲：傳奇總冠軍獎盃！", praise: "十關全破！你是最強單字小冠軍！" }
     ];
 
     function getStageConfig(stageNum) {
-      if (stageNum <= MATCH_STAGES.length) return MATCH_STAGES[stageNum - 1];
-      const extra = stageNum - MATCH_STAGES.length;
-      return {
-        world: 4,
-        code: `5-${extra}`,
-        pairs: 30,
-        limit: Math.max(25, 40 - extra * 2),
-        boss: extra % 3 === 0,
-        label: "星際無盡傳說",
-        endless: true
-      };
-    }
-
-    function getWorld(worldId) {
-      return WORLDS.find(w => w.id === worldId) || WORLDS[0];
+      return MATCH_STAGES[Math.min(MATCH_STAGES.length - 1, Math.max(0, stageNum - 1))];
     }
 
     const HM_REVIEW_QUOTA = 3; // 每 10 題最多 3 題待加強，其餘優先給新單字
@@ -2011,7 +1934,7 @@
     const saveProgress = () => { try { localStorage.setItem(STORAGE_PROGRESS, JSON.stringify(progress)); } catch {} };
 
     // =====================================================
-    // 4. 共用工具、城池地圖渲染與畫面切換
+    // 4. 共用工具與畫面切換
     // =====================================================
     const currentVocab = () => {
       const list = banks[config.bank];
@@ -2055,20 +1978,11 @@
       };
     }
 
-    function renderCastleMapHtml(conqueredCount, justWonWorld = 0) {
-      return WORLDS.map(w => {
-        const done = w.id <= conqueredCount;
-        const justWon = w.id === justWonWorld;
-        return `
-          <div class="world-node ${done ? "done" : ""} ${justWon ? "just-won" : ""}">
-            <div class="world-circle">
-              <span>${w.icon}</span>
-              <span class="world-flag">🚩</span>
-            </div>
-            <div class="world-name">${w.name}</div>
-            <div class="world-badge-txt">${done ? w.badge : `第${w.id}城`}</div>
-          </div>
-        `;
+    function renderMedalRibbonHtml(clearedLevel) {
+      return MATCH_STAGES.map(s => {
+        const earned = s.level <= clearedLevel;
+        const latest = s.level === clearedLevel;
+        return `<span class="medal-dot ${earned ? "earned" : ""} ${latest ? "latest" : ""}" title="${s.code}">${earned ? s.icon : "○"}</span>`;
       }).join("");
     }
 
@@ -2095,6 +2009,14 @@
     function formatCountdown(sec) {
       const s = Math.max(0, Math.ceil(sec));
       return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function formatTimeMs(ms) {
+      const totalSec = Math.max(0, ms) / 1000;
+      const mins = Math.floor(totalSec / 60);
+      const secs = Math.floor(totalSec % 60);
+      const tenths = Math.floor((totalSec * 10) % 10);
+      return `${mins}:${String(secs).padStart(2, "0")}.${tenths}`;
     }
 
     const HUB_SCREENS = new Set(["screenHome", "screenRecords", "screenSettings"]);
@@ -2151,9 +2073,14 @@
 
       const bankRec = ensureRecordsBank(config.bank);
       const stageList = bankRec.stage;
-      $("homeMatchDesc").textContent = bankRec.castles > 0 || stageList.length
-        ? `已攻克 ${bankRec.castles}/4 城｜最高通過 ${stageList.length ? stageList[0].cleared : 0} 關`
-        : `4 座城池 × 12 關，挑戰星際傳奇！`;
+      if (stageList.length) {
+        const best = stageList[0];
+        $("homeMatchDesc").textContent = best.allCleared
+          ? `🏆 已全破 Lv.10！最快 ${formatTimeMs(best.totalTimeMs)}`
+          : `最高通過 ${best.cleared} 關（Lv.${best.cleared}）｜共 10 關`;
+      } else {
+        $("homeMatchDesc").textContent = `從 Lv.1 挑戰到 Lv.10，收集獎章與獎盃！`;
+      }
     }
 
     function renderRecordsPage() {
@@ -2166,8 +2093,6 @@
       });
 
       const bankRec = ensureRecordsBank(config.bank);
-      $("recCastleMap").innerHTML = renderCastleMapHtml(bankRec.castles);
-
       const stats = getBankProgressStats(config.bank);
       const dailyPct = stats.dailyTotal ? Math.round((stats.dailyDone / stats.dailyTotal) * 100) : 0;
       const hmPct = stats.hmTotal ? Math.round((stats.hmMastered / stats.hmTotal) * 100) : 0;
@@ -2218,19 +2143,24 @@
       const list = bankRec.stage || [];
 
       if (!list.length) {
-        container.innerHTML = `<div class="hint-text" style="text-align:center; padding:10px 0;">尚無紀錄，快來攻下第一座城池！</div>`;
+        container.innerHTML = `<div class="hint-text" style="text-align:center; padding:10px 0;">尚無紀錄，快來挑戰第一座獎盃！</div>`;
         return;
       }
       container.innerHTML = list.slice(0, 8).map((rec, idx) => {
-        const codeTag = rec.cleared > 0 ? `（${getStageConfig(rec.cleared).code}）` : "";
+        const titleTxt = rec.allCleared
+          ? `🏆 全破 Lv.10`
+          : (rec.cleared > 0 ? `過 ${rec.cleared} 關（Lv.${rec.cleared}）` : `未過關（Lv.1）`);
+        const metaTop = (rec.allCleared && rec.totalTimeMs)
+          ? `總時 ${formatTimeMs(rec.totalTimeMs)} ・ 準確率 ${rec.accuracy}%`
+          : `共配對 ${rec.totalMatched} 組 ・ 準確率 ${rec.accuracy}%`;
         return `
-          <div class="rank-item ${idx === 0 ? "top1" : ""}">
+          <div class="rank-item ${idx === 0 && rec.cleared > 0 ? "top1" : ""}">
             <div class="rank-left">
               <span class="rank-num">${idx + 1}</span>
-              <span>過 ${rec.cleared} 關${codeTag}</span>
+              <span>${titleTxt}</span>
             </div>
             <div class="rank-meta">
-              共配對 ${rec.totalMatched} 組 ・ 準確率 ${rec.accuracy}%<br/>
+              ${metaTop}<br/>
               ${rec.date}
             </div>
           </div>
@@ -2239,47 +2169,38 @@
     }
 
     // =====================================================
-    // 6. 城池配對闖關（4 城 × 3 關 = 12 關 ＋ 無盡傳說）
+    // 6. 限時配對十關制（Lv.1 ~ Lv.10，套用日文版關卡規則）
     // =====================================================
     function renderStagePreviewList() {
       const el = $("stagePreviewList");
-      el.innerHTML = WORLDS.map(w => {
-        const stages = MATCH_STAGES.filter(s => s.world === w.id);
-        return `
-          <div class="world-preview-card">
-            <div class="wp-head">
-              <span>${w.icon} 第 ${w.id} 城：${w.name}</span>
-              <span style="font-size:11.5px; color:var(--text-sub);">稱號：${w.badge}</span>
-            </div>
-            <div class="wp-stages">
-              ${stages.map(s => `
-                <div class="wp-chip ${s.boss ? "boss" : ""}">
-                  <div>${s.boss ? "👑 " : ""}${s.code}</div>
-                  <div>${s.pairs}組 / ${s.limit}秒</div>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        `;
-      }).join("");
+      el.innerHTML = MATCH_STAGES.map(s => `
+        <div class="stage-chip ${s.level === 10 ? "trophy" : ""}">
+          <span class="stage-chip-left"><span>${s.icon}</span><span>${s.code}</span></span>
+          <span class="stage-chip-right">${s.pairs} 題／${s.limit} 秒</span>
+        </div>
+      `).join("");
     }
 
     function openMatchSetup() {
       sfxTap();
       showScreen("screenMatchSetup");
       $("progressFill").style.width = "0%";
-      $("progressLabel").textContent = "準備攻城";
+      $("progressLabel").textContent = "準備出發";
       $("timerIcon").textContent = "⏱️";
       $("timerPill").classList.remove("urgent");
-      $("timerText").textContent = "0:50";
+      $("timerText").textContent = formatCountdown(MATCH_STAGES[0].limit);
       $("setupBankBadge").textContent = BANK_META[config.bank].label;
 
       const bankRec = ensureRecordsBank(config.bank);
-      $("setupCastleMap").innerHTML = renderCastleMapHtml(bankRec.castles);
       const stageList = bankRec.stage;
-      $("setupBestHint").textContent = stageList.length
-        ? `🏆 最高紀錄：通過 ${stageList[0].cleared} 關（已攻克 ${bankRec.castles}/4 城）`
-        : "快來挑戰攻克 4 座城池，成為星際傳奇！";
+      if (stageList.length) {
+        const best = stageList[0];
+        $("setupBestHint").textContent = best.allCleared
+          ? `🏆 最高紀錄：全破 Lv.10（總時 ${formatTimeMs(best.totalTimeMs)}）`
+          : `🏆 最高紀錄：通過 ${best.cleared} 關（共配對 ${best.totalMatched} 組）`;
+      } else {
+        $("setupBestHint").textContent = "快來挑戰通過 Lv.1～Lv.10，把總冠軍獎盃抱回家！";
+      }
 
       renderStagePreviewList();
     }
@@ -2333,6 +2254,7 @@
           stageAttempts: 0,
           stageCorrect: 0,
           totalMatched: 0,
+          totalTimeMs: 0,
           attempts: 0,
           correctAttempts: 0,
           streak: 0,
@@ -2364,9 +2286,7 @@
 
     function updateMatchHud() {
       const cfg = matchGame.cfg;
-      const world = getWorld(cfg.world);
-      const bossMark = cfg.boss ? "👑 " : "";
-      $("matchBankLabel").textContent = `${bossMark}${world.icon} ${cfg.code}｜${cfg.label}`;
+      $("matchBankLabel").textContent = `${cfg.icon} ${cfg.code}｜單字配對`;
       $("streakBadge").textContent = `🔥 連擊：${matchGame.streak}`;
       $("streakBadge").classList.toggle("hot", matchGame.streak >= 10);
       $("progressFill").style.width = `${Math.min(100, (matchGame.stageMatched / cfg.pairs) * 100)}%`;
@@ -2498,59 +2418,44 @@
       cancelAnimationFrame(timerRaf);
 
       const cfg = matchGame.cfg;
-      const elapsedSec = (performance.now() - matchGame.stageStartTime) / 1000;
-      const remainSec = Math.max(0, cfg.limit - elapsedSec);
+      const elapsedMs = Math.round(performance.now() - matchGame.stageStartTime);
+      matchGame.totalTimeMs += elapsedMs;
+      const remainSec = Math.max(0, cfg.limit - elapsedMs / 1000);
       const stageAcc = matchGame.stageAttempts > 0
         ? Math.round((matchGame.stageCorrect / matchGame.stageAttempts) * 100)
         : 100;
-      const remainRatio = remainSec / cfg.limit;
-      const starCount = (stageAcc >= 95 && remainRatio >= 0.2)
-        ? 3
-        : (stageAcc >= 85 || remainRatio >= 0.1) ? 2 : 1;
 
-      const nextCfg = getStageConfig(matchGame.stage + 1);
-      const nextWorld = getWorld(nextCfg.world);
-      const conqueredCastle = Boolean(cfg.boss && !cfg.endless);
-
+      const isFinalStage = matchGame.stage >= MATCH_STAGES.length;
       const modal = $("stageModal");
-      const badgeEl = $("stageCastleBadge");
-      const mapEl = $("overlayCastleMap");
 
-      if (conqueredCastle) {
-        const w = getWorld(cfg.world);
-        const bankRec = ensureRecordsBank(matchGame.bank);
-        if (cfg.world > bankRec.castles) {
-          bankRec.castles = cfg.world;
-          saveRecords();
-        }
+      // 依關卡頒發成功／獎章／獎盃勉勵圖示
+      $("stageClearIcon").textContent = cfg.icon;
+      $("stageSubIcons").textContent = cfg.subIcons;
+      $("stageRewardBadge").textContent = cfg.badge;
+      $("stageMedalRibbon").innerHTML = renderMedalRibbonHtml(cfg.level);
+
+      if (isFinalStage) {
         sfxCastleWin();
         launchConfetti();
-
-        modal.classList.add("castle-win");
-        $("stageClearIcon").textContent = w.icon;
-        $("stageClearStars").textContent = "⭐".repeat(starCount) + "☆".repeat(3 - starCount);
-        badgeEl.classList.remove("hidden");
-        badgeEl.textContent = `🏅 獲得稱號：${w.badge}`;
+        modal.classList.add("grand-win");
         $("stageClearTitle").style.color = "#B45309";
-        $("stageClearTitle").textContent = `攻克第 ${w.id} 城「${w.name}」！`;
-        $("stageClearInfo").textContent = `剩餘 ${remainSec.toFixed(1)} 秒 ・ 本關準確率 ${stageAcc}%`;
-        mapEl.classList.remove("hidden");
-        mapEl.innerHTML = renderCastleMapHtml(Math.max(bankRec.castles, cfg.world), cfg.world);
-        $("stageNextInfo").innerHTML = cfg.world < 4
-          ? `前進下一城：<b>${nextWorld.icon} ${nextWorld.name}（${nextCfg.code}）</b><br/><b>${nextCfg.limit} 秒</b>內配對 <b>${nextCfg.pairs} 組</b>！`
-          : `🎊 全 4 城制霸！進入 <b>♾️ 星際無盡傳說（${nextCfg.code}）</b><br/><b>${nextCfg.limit} 秒</b>內配對 <b>${nextCfg.pairs} 組</b>！`;
-        $("btnNextStage").textContent = cfg.world < 4 ? `🚀 前往第 ${nextWorld.id} 城！` : `♾️ 挑戰無盡傳說！`;
+        $("stageClearTitle").textContent = `恭喜全破 Lv.10！`;
+        $("stageClearInfo").textContent = `${cfg.praise} ｜ 本關剩餘 ${remainSec.toFixed(1)} 秒・準確率 ${stageAcc}%`;
+        $("stageNextInfo").innerHTML = `累計總用時：<b>${formatTimeMs(matchGame.totalTimeMs)}</b><br/>全部 10 枚獎章與獎盃都收集完成囉！`;
+        $("btnNextStage").textContent = `🏆 查看總成績！`;
       } else {
-        sfxWin();
-        modal.classList.remove("castle-win");
-        $("stageClearIcon").textContent = "🎉";
-        $("stageClearStars").textContent = "⭐".repeat(starCount) + "☆".repeat(3 - starCount);
-        badgeEl.classList.add("hidden");
-        mapEl.classList.add("hidden");
-        $("stageClearTitle").style.color = "#15803D";
+        const nextCfg = getStageConfig(matchGame.stage + 1);
+        if (cfg.level === 5 || cfg.level === 7 || cfg.level === 8) {
+          sfxCastleWin();
+          launchConfetti();
+        } else {
+          sfxWin();
+        }
+        modal.classList.toggle("grand-win", cfg.level >= 7);
+        $("stageClearTitle").style.color = cfg.level >= 7 ? "#B45309" : "#15803D";
         $("stageClearTitle").textContent = `${cfg.code} 過關！`;
-        $("stageClearInfo").textContent = `剩餘 ${remainSec.toFixed(1)} 秒 ・ 本關準確率 ${stageAcc}%`;
-        $("stageNextInfo").innerHTML = `下一關：<b>${nextCfg.boss ? "👑 " : ""}${nextCfg.code}｜${nextCfg.label}</b><br/><b>${nextCfg.limit} 秒</b>內配對 <b>${nextCfg.pairs} 組</b>`;
+        $("stageClearInfo").textContent = `${cfg.praise} ｜ 剩餘 ${remainSec.toFixed(1)} 秒・準確率 ${stageAcc}%`;
+        $("stageNextInfo").innerHTML = `下一關：<b>${nextCfg.icon} ${nextCfg.code}</b><br/><b>${nextCfg.limit} 秒</b>內配對 <b>${nextCfg.pairs} 題</b>`;
         $("btnNextStage").textContent = `🚀 開始 ${nextCfg.code}！`;
       }
 
@@ -2559,6 +2464,10 @@
 
     function proceedNextMatchStage() {
       if (!matchGame || matchGame.ended) return;
+      if (matchGame.stage >= MATCH_STAGES.length) {
+        finishMatchGame(false, true);
+        return;
+      }
       sfxTap();
       matchGame.stage++;
       matchGame.cfg = getStageConfig(matchGame.stage);
@@ -2585,7 +2494,6 @@
         const elapsedMs = nowMs - matchGame.stageStartTime;
         const remainSec = matchGame.cfg.limit - elapsedMs / 1000;
 
-        // 效能優化：只在秒數文字真的改變時才更新 DOM
         const nextText = formatCountdown(remainSec);
         if (nextText !== matchGame.lastTimerText) {
           matchGame.lastTimerText = nextText;
@@ -2596,11 +2504,11 @@
         if (remainSec <= 10) {
           $("timerPill").classList.add("urgent");
           intervalMs = 380; pulseFreq = 520; urgentPulse = true;
-        } else if (remainSec <= 20) {
+        } else if (remainSec <= 25) {
           intervalMs = 620; pulseFreq = 410;
         }
 
-        if (remainSec <= 0) { finishMatchGame(false); return; }
+        if (remainSec <= 0) { finishMatchGame(false, false); return; }
 
         if (nowMs - matchGame.lastPulseTime >= intervalMs) {
           matchGame.lastPulseTime = nowMs;
@@ -2611,7 +2519,7 @@
       tick();
     }
 
-    function finishMatchGame(aborted = false) {
+    function finishMatchGame(aborted = false, allCleared = false) {
       if (!matchGame || matchGame.ended) return;
       matchGame.ended = true;
       cancelAnimationFrame(timerRaf);
@@ -2622,41 +2530,62 @@
       const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 
       const bankRec = ensureRecordsBank(matchGame.bank);
-      const clearedStages = matchGame.stage - 1;
-      if (clearedStages > 0) sfxWin();
-      else sfxWrong();
+      const clearedStages = allCleared ? MATCH_STAGES.length : (matchGame.stage - 1);
+      if (allCleared) {
+        sfxCastleWin();
+      } else if (clearedStages > 0) {
+        sfxWin();
+      } else {
+        sfxWrong();
+      }
 
-      $("timerText").textContent = "0:00";
+      if (!allCleared) $("timerText").textContent = "0:00";
 
       const stageList = bankRec.stage;
       const prevBest = stageList[0];
       const entry = {
         cleared: clearedStages,
+        allCleared: Boolean(allCleared),
+        totalTimeMs: Math.round(matchGame.totalTimeMs),
         totalMatched: matchGame.totalMatched,
         accuracy,
         maxStreak: matchGame.maxStreak,
         date: dateStr
       };
       stageList.push(entry);
-      stageList.sort((a, b) => b.cleared - a.cleared || b.totalMatched - a.totalMatched || b.accuracy - a.accuracy);
+      stageList.sort((a, b) => {
+        if (b.cleared !== a.cleared) return b.cleared - a.cleared;
+        if (a.allCleared && b.allCleared && a.totalTimeMs && b.totalTimeMs) {
+          return a.totalTimeMs - b.totalTimeMs || b.accuracy - a.accuracy;
+        }
+        return b.totalMatched - a.totalMatched || b.accuracy - a.accuracy;
+      });
       bankRec.stage = stageList.slice(0, 20);
       saveRecords();
 
       const isPB = clearedStages > 0 && (
         !prevBest ||
         clearedStages > prevBest.cleared ||
-        (clearedStages === prevBest.cleared && matchGame.totalMatched > prevBest.totalMatched)
+        (allCleared && prevBest.allCleared && prevBest.totalTimeMs && entry.totalTimeMs < prevBest.totalTimeMs) ||
+        (!allCleared && clearedStages === prevBest.cleared && matchGame.totalMatched > prevBest.totalMatched)
       );
 
       showResultScreen({
         pb: isPB,
-        pbText: `🏆 新紀錄！一口氣通過 ${clearedStages} 關！`,
-        subTitle: `${BANK_META[matchGame.bank].short}・城池配對闖關`,
-        mainNum: `通過 ${clearedStages} 關`,
-        details: `止步 ${matchGame.cfg.code}（${matchGame.stageMatched}/${matchGame.cfg.pairs}） ・ 總配對 ${matchGame.totalMatched} 組 ・ 準確率 ${accuracy}%`,
+        pbText: allCleared
+          ? `🏆 新紀錄！全破 10 關（${formatTimeMs(entry.totalTimeMs)}）`
+          : `🏆 新紀錄！一口氣通過 ${clearedStages} 關！`,
+        subTitle: allCleared
+          ? `${BANK_META[matchGame.bank].short}・限時配對十關全破 🎉`
+          : `${BANK_META[matchGame.bank].short}・限時配對闖關`,
+        mainNum: allCleared ? formatTimeMs(entry.totalTimeMs) : `通過 ${clearedStages} 關`,
+        details: allCleared
+          ? `👑 全破 Lv.1～Lv.10 ・ 總配對 ${matchGame.totalMatched} 組 ・ 準確率 ${accuracy}%`
+          : `止步 ${matchGame.cfg.code}（${matchGame.stageMatched}/${matchGame.cfg.pairs}） ・ 總配對 ${matchGame.totalMatched} 組 ・ 準確率 ${accuracy}%`,
         showRank: true,
         rankBank: matchGame.bank,
         mistakes: Array.from(matchGame.mistakes.values()),
+        retryLabel: "從 Lv.1 再挑戰",
         retryFn: startMatchGame
       });
     }
@@ -3398,7 +3327,7 @@
       tab.onclick = () => { sfxTap(); config.bank = tab.dataset.bank; saveConfig(); renderRecordsPage(); };
     });
 
-    // 城池配對設定與進行
+    // 限時配對十關設定與進行
     $("btnGoMatchSetup").onclick = openMatchSetup;
     $("btnBackFromMatchSetup").onclick = () => { sfxTap(); renderHome(); };
     $("btnStartMatch").onclick = startMatchGame;
@@ -3500,18 +3429,18 @@
     };
 
     $("btnResetProgress").onclick = () => {
-      if (confirm(`確定要重置「${BANK_META[config.bank].label}」的學習進度（本日輪詢＋氣球掌握狀態）嗎？排行榜與城池徽章會保留。`)) {
+      if (confirm(`確定要重置「${BANK_META[config.bank].label}」的學習進度（本日輪詢＋氣球掌握狀態）嗎？排行榜紀錄會保留。`)) {
         progress[config.bank] = { dailyRound: 1, dailyBag: [], hm: {} };
         saveProgress();
         dailyStore[config.bank] = null;
         saveDaily();
-        alert("學習進度已重置，排行榜與城池徽章已保留！");
+        alert("學習進度已重置，排行榜紀錄已保留！");
         renderHome();
       }
     };
 
     $("btnClearRecords").onclick = () => {
-      if (confirm("確定要清除所有字庫的排行榜、城池徽章與每日紀錄嗎？")) {
+      if (confirm("確定要清除所有字庫的排行榜與每日紀錄嗎？")) {
         records = {
           basic: { stage: [], castles: 0, balloonBest: null, survivalBest: null },
           gept: { stage: [], castles: 0, balloonBest: null, survivalBest: null }
