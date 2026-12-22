@@ -413,41 +413,6 @@
     }
     .speak-btn:active { transform: scale(0.95); }
 
-    /* 十關一覽列表（簡潔 2×5） */
-    .stage-preview-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-    .stage-chip {
-      background: var(--bg);
-      border: 1.5px solid var(--card-border);
-      border-radius: 12px;
-      padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .stage-chip.trophy {
-      background: var(--gold-soft);
-      border-color: #FCD34D;
-      color: #92400E;
-    }
-    .stage-chip-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .stage-chip-right {
-      font-size: 12px;
-      color: var(--text-sub);
-      font-weight: 700;
-    }
-    .stage-chip.trophy .stage-chip-right { color: #B45309; }
-
     /* 配對盤面：5列2欄 */
     .board {
       flex: 1;
@@ -476,11 +441,11 @@
       border: 2.5px solid var(--ok);
       border-radius: 22px;
       box-shadow: 0 6px 0 #86EFAC;
-      padding: 20px 16px;
+      padding: 18px 14px;
       text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
     .stage-modal.grand-win {
       border-color: var(--gold);
@@ -509,24 +474,24 @@
       font-weight: 900;
     }
     .medal-ribbon {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
       gap: 4px;
-      padding: 6px 8px;
+      padding: 6px 6px;
       background: var(--bg);
       border: 1.5px solid var(--card-border);
       border-radius: 12px;
+      justify-items: center;
     }
     .medal-dot {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       background: #E2E8F0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 12px;
       opacity: 0.45;
       filter: grayscale(0.9);
     }
@@ -633,7 +598,7 @@
       75% { transform: translateX(5px); }
     }
 
-    /* 可愛氣球拼字遊戲（限錯 4 次） */
+    /* 可愛氣球拼字遊戲（限錯 4 次 + 小熊離地／傾斜／跌坐動態） */
     .hm-wrap {
       flex: 1;
       display: flex;
@@ -655,13 +620,29 @@
     }
     .hm-svg {
       width: 100%;
-      max-width: 245px;
-      height: clamp(112px, 20dvh, 152px);
+      max-width: 260px;
+      height: clamp(122px, 22dvh, 168px);
       border-radius: 14px;
       overflow: hidden;
     }
     .balloon-group { transition: opacity 0.25s ease, transform 0.3s ease; transform-origin: center; }
-    .balloon-group.popped { opacity: 0; transform: translateY(-16px) scale(0.7); }
+    .balloon-group.popped { opacity: 0; transform: translateY(-18px) scale(0.65); }
+
+    .bear-float-wrap.floating {
+      animation: bearBob 2.4s ease-in-out infinite;
+    }
+    @keyframes bearBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .bear-rig {
+      transform-origin: 120px 120px;
+      transition: transform 0.45s cubic-bezier(0.34, 1.36, 0.64, 1);
+    }
+    .bear-shadow {
+      transform-origin: 120px 151px;
+      transition: transform 0.45s ease, opacity 0.45s ease;
+    }
 
     .hm-clue {
       text-align: center;
@@ -942,11 +923,11 @@
       <div class="app-brand" id="topBrand">🌟 小學生單字樂園</div>
       <div class="progress-wrap hidden" id="topProgressWrap">
         <div class="progress-fill" id="progressFill"></div>
-        <div class="progress-label" id="progressLabel">0 / 15</div>
+        <div class="progress-label" id="progressLabel">0 / 20</div>
       </div>
       <div class="timer-pill hidden" id="timerPill">
         <span id="timerIcon">⏱️</span>
-        <span id="timerText">0:45</span>
+        <span id="timerText">1:00</span>
       </div>
       <button class="icon-btn" id="btnMute" title="音效開關">🔊</button>
     </div>
@@ -1003,7 +984,7 @@
               <div class="mc-icon">⚡</div>
               <div>
                 <div class="mc-title">限時配對闖關</div>
-                <div class="mc-desc" id="homeMatchDesc">從 Lv.1 挑戰到 Lv.10，收集獎章與獎盃！</div>
+                <div class="mc-desc" id="homeMatchDesc">從 Lv.1 挑戰到 Lv.20，收集獎章與獎盃！</div>
               </div>
             </div>
             <span class="mc-go">去挑戰 ›</span>
@@ -1149,7 +1130,7 @@
     </div>
 
     <!-- ===================================== -->
-    <!-- 獨立頁面：限時配對十關出發頁 -->
+    <!-- 獨立頁面：限時配對二十關出發頁 -->
     <!-- ===================================== -->
     <div class="panel hidden" id="screenMatchSetup">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1157,32 +1138,16 @@
         <button class="secondary-btn" id="btnBackFromMatchSetup" style="width:auto; padding:7px 14px;">← 返回</button>
       </div>
 
-      <div class="card-box">
-        <h3>
-          <span>連續十關挑戰（Lv.1～Lv.10）</span>
-          <span class="pos-pill" id="setupBankBadge">小學基本</span>
-        </h3>
-        <div class="rule-box" style="margin-bottom:10px;">
-          🎯 每次從 <b>Lv.1</b> 開始連續闖關，過一關就往下一關邁進，收集滿滿獎章與獎盃！
-        </div>
-        <div class="hint-text" id="setupBestHint" style="text-align:center; color:var(--accent-dark);"></div>
-      </div>
-
       <button class="primary-btn" id="btnStartMatch">🚀 從 Lv.1 開始挑戰！</button>
-
-      <div class="card-box">
-        <h3>🏆 10 關難度一覽</h3>
-        <div class="stage-preview-grid" id="stagePreviewList"></div>
-      </div>
     </div>
 
     <!-- ===================================== -->
-    <!-- 遊戲 1：限時配對十關進行中 -->
+    <!-- 遊戲 1：限時配對二十關進行中 -->
     <!-- ===================================== -->
     <div id="screenMatch" class="hidden" style="flex:1; display:flex; flex-direction:column; min-height:0; position:relative;">
       <div class="header-info">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h1 class="game-title" id="matchBankLabel">⚡ Lv.1｜單字配對</h1>
+          <h1 class="game-title" id="matchBankLabel">🎉 Lv.1｜單字配對</h1>
           <button class="secondary-btn" id="btnQuitMatch" style="width:auto; padding:5px 12px; font-size:12px;">結束回首頁</button>
         </div>
         <div class="stats-row">
@@ -1201,14 +1166,14 @@
           <div style="font-size:22px; font-weight:900; color:#15803D;" id="stageClearTitle">Lv.1 過關！</div>
           <div style="font-size:13.5px; color:var(--text-sub); font-weight:700;" id="stageClearInfo">剩餘 15.2 秒・準確率 100%</div>
           <div class="medal-ribbon" id="stageMedalRibbon"></div>
-          <div class="rule-box" style="text-align:center; margin:2px 0;" id="stageNextInfo">下一關：Lv.2（52 秒配對 20 題）</div>
+          <div class="rule-box" style="text-align:center; margin:2px 0;" id="stageNextInfo">下一關：Lv.2（65 秒配對 25 題）</div>
           <button class="primary-btn" id="btnNextStage">🚀 開始 Lv.2！</button>
         </div>
       </div>
     </div>
 
     <!-- ===================================== -->
-    <!-- 遊戲 2：可愛氣球拼字遊戲（限錯 4 次） -->
+    <!-- 遊戲 2：可愛氣球拼字遊戲（限錯 4 次 + 動態離地／傾斜／跌坐） -->
     <!-- ===================================== -->
     <div id="screenBalloon" class="hidden" style="flex:1; display:flex; flex-direction:column; min-height:0;">
       <div class="header-info" style="padding-bottom:4px;">
@@ -1227,81 +1192,123 @@
 
       <div class="hm-wrap">
         <div class="hm-stage">
-          <svg viewBox="0 0 240 156" class="hm-svg" aria-label="氣球小熊圖示">
-            <rect x="0" y="0" width="240" height="156" fill="#E3F2FF"/>
+          <svg viewBox="0 0 240 172" class="hm-svg" aria-label="氣球小熊圖示">
+            <!-- 天空與雲朵 -->
+            <rect x="0" y="0" width="240" height="172" fill="#E3F2FF"/>
             <g fill="#FFFFFF" opacity="0.9">
               <circle cx="34" cy="30" r="11"/><circle cx="46" cy="27" r="14"/><circle cx="58" cy="31" r="10"/>
               <circle cx="188" cy="28" r="10"/><circle cx="200" cy="25" r="13"/><circle cx="212" cy="29" r="9"/>
             </g>
-            <path d="M0 132 Q120 116 240 132 L240 156 L0 156 Z" fill="#8CE08A"/>
-            <path d="M0 140 Q120 128 240 140 L240 156 L0 156 Z" fill="#6FD170"/>
+            <!-- 草地地面（固定於畫面下方，讓小熊明顯離地漂浮） -->
+            <path d="M0 144 Q120 128 240 144 L240 172 L0 172 Z" fill="#8CE08A"/>
+            <path d="M0 152 Q120 140 240 152 L240 172 L0 172 Z" fill="#6FD170"/>
 
-            <g id="hmWinStars" style="display:none" fill="#FBBF24">
-              <polygon points="48,66 51,73 58,73 52,77 54,84 48,80 42,84 44,77 38,73 45,73"/>
-              <polygon points="192,66 195,73 202,73 196,77 198,84 192,80 186,84 188,77 182,73 189,73"/>
-            </g>
+            <!-- 地面陰影（小熊越高越小越淡，跌坐時變大變深） -->
+            <ellipse id="bearShadow" class="bear-shadow" cx="120" cy="151" rx="24" ry="5.5" fill="#3B8C3F" opacity="0.28" style="transform: scale(0.55);"/>
 
-            <g id="balloon1" class="balloon-group">
-              <path d="M68 58 Q90 88 103 108" fill="none" stroke="#94A3B8" stroke-width="1.8"/>
-              <ellipse cx="68" cy="38" rx="14" ry="18" fill="#FF6B6B" stroke="#E11D48" stroke-width="2"/>
-              <ellipse cx="63" cy="31" rx="3.5" ry="6" fill="#FFFFFF" opacity="0.55" transform="rotate(-18 63 31)"/>
-              <polygon points="65,56 71,56 68,60" fill="#E11D48"/>
-            </g>
-            <g id="balloon2" class="balloon-group">
-              <path d="M102 46 Q106 80 105 108" fill="none" stroke="#94A3B8" stroke-width="1.8"/>
-              <ellipse cx="102" cy="26" rx="14" ry="18" fill="#FFD166" stroke="#D97706" stroke-width="2"/>
-              <ellipse cx="97" cy="19" rx="3.5" ry="6" fill="#FFFFFF" opacity="0.65" transform="rotate(-18 97 19)"/>
-              <polygon points="99,44 105,44 102,48" fill="#D97706"/>
-            </g>
-            <g id="balloon3" class="balloon-group">
-              <path d="M138 46 Q134 80 135 108" fill="none" stroke="#94A3B8" stroke-width="1.8"/>
-              <ellipse cx="138" cy="26" rx="14" ry="18" fill="#4ECDC4" stroke="#0D9488" stroke-width="2"/>
-              <ellipse cx="133" cy="19" rx="3.5" ry="6" fill="#FFFFFF" opacity="0.55" transform="rotate(-18 133 19)"/>
-              <polygon points="135,44 141,44 138,48" fill="#0D9488"/>
-            </g>
-            <g id="balloon4" class="balloon-group">
-              <path d="M172 58 Q150 88 137 108" fill="none" stroke="#94A3B8" stroke-width="1.8"/>
-              <ellipse cx="172" cy="38" rx="14" ry="18" fill="#A78BFA" stroke="#7C3AED" stroke-width="2"/>
-              <ellipse cx="167" cy="31" rx="3.5" ry="6" fill="#FFFFFF" opacity="0.55" transform="rotate(-18 167 31)"/>
-              <polygon points="169,56 175,56 172,60" fill="#7C3AED"/>
+            <!-- 跌坐揚塵特效（4 顆氣球全破時顯示） -->
+            <g id="impactPuffs" style="display:none" fill="#FFFFFF" opacity="0.88">
+              <circle cx="84" cy="149" r="7"/>
+              <circle cx="76" cy="152" r="5"/>
+              <circle cx="156" cy="149" r="7"/>
+              <circle cx="164" cy="152" r="5"/>
             </g>
 
-            <g id="cuteBear">
-              <circle cx="103" cy="82" r="8" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
-              <circle cx="103" cy="82" r="4" fill="#F4C7A1"/>
-              <circle cx="137" cy="82" r="8" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
-              <circle cx="137" cy="82" r="4" fill="#F4C7A1"/>
-              <ellipse cx="120" cy="123" rx="18" ry="17" fill="#FF8C42" stroke="#8C5832" stroke-width="2"/>
-              <circle cx="101" cy="112" r="6" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
-              <circle cx="139" cy="112" r="6" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
-              <ellipse cx="109" cy="138" rx="7" ry="5" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
-              <ellipse cx="131" cy="138" rx="7" ry="5" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
-              <ellipse cx="120" cy="98" rx="22" ry="19" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
-              <ellipse cx="120" cy="103" rx="9" ry="7" fill="#FDE8D7"/>
-              <ellipse cx="120" cy="100" rx="3.2" ry="2.2" fill="#5C3A21"/>
-              <circle cx="105" cy="102" r="3.2" fill="#FF9AA2" opacity="0.7"/>
-              <circle cx="135" cy="102" r="3.2" fill="#FF9AA2" opacity="0.7"/>
+            <!-- 氣球＋小熊連動群組 -->
+            <g id="bearFloatWrap" class="bear-float-wrap floating">
+              <g id="bearRig" class="bear-rig" style="transform: translate(0px, -18px) rotate(0deg);">
+                <!-- 過關小星星 -->
+                <g id="hmWinStars" style="display:none" fill="#FBBF24">
+                  <polygon points="48,70 51,77 58,77 52,81 54,88 48,84 42,88 44,81 38,77 45,77"/>
+                  <polygon points="192,70 195,77 202,77 196,81 198,88 192,84 186,88 188,81 182,77 189,77"/>
+                </g>
 
-              <g id="bearFaceHappy">
-                <circle cx="112" cy="94" r="2.3" fill="#3B2314"/>
-                <circle cx="128" cy="94" r="2.3" fill="#3B2314"/>
-                <path d="M116 105 Q120 109 124 105" fill="none" stroke="#5C3A21" stroke-width="2" stroke-linecap="round"/>
-              </g>
-              <g id="bearFaceWorried" style="display:none">
-                <circle cx="112" cy="94" r="2.5" fill="#3B2314"/>
-                <circle cx="128" cy="94" r="2.5" fill="#3B2314"/>
-                <circle cx="120" cy="106" r="2.5" fill="none" stroke="#5C3A21" stroke-width="1.8"/>
-                <path d="M142 86 Q146 90 142 93 Q138 90 142 86 Z" fill="#60A5FA"/>
-              </g>
-              <g id="bearFaceWin" style="display:none">
-                <path d="M109 95 Q112 90 115 95" fill="none" stroke="#3B2314" stroke-width="2.2" stroke-linecap="round"/>
-                <path d="M125 95 Q128 90 131 95" fill="none" stroke="#3B2314" stroke-width="2.2" stroke-linecap="round"/>
-                <path d="M115 104 Q120 111 125 104" fill="#FF6B6B" stroke="#5C3A21" stroke-width="1.8" stroke-linecap="round"/>
-              </g>
-              <g id="bearFaceDizzy" style="display:none">
-                <path d="M109 92 L114 97 M114 92 L109 97" stroke="#5C3A21" stroke-width="2" stroke-linecap="round"/>
-                <path d="M126 92 L131 97 M131 92 L126 97" stroke="#5C3A21" stroke-width="2" stroke-linecap="round"/>
-                <path d="M115 106 Q117.5 103 120 106 Q122.5 109 125 106" fill="none" stroke="#5C3A21" stroke-width="2" stroke-linecap="round"/>
+                <!-- 氣球 1（左外 - 紅） -->
+                <g id="balloon1" class="balloon-group">
+                  <path d="M68 67 Q88 94 101 112" fill="none" stroke="#94A3B8" stroke-width="1.8"/>
+                  <ellipse cx="68" cy="50" rx="13" ry="17" fill="#FF6B6B" stroke="#E11D48" stroke-width="2"/>
+                  <ellipse cx="63" cy="43" rx="3.2" ry="5.5" fill="#FFFFFF" opacity="0.55" transform="rotate(-18 63 43)"/>
+                  <polygon points="65,67 71,67 68,71" fill="#E11D48"/>
+                </g>
+                <!-- 氣球 2（左內 - 黃） -->
+                <g id="balloon2" class="balloon-group">
+                  <path d="M101 55 Q103 86 103 112" fill="none" stroke="#94A3B8" stroke-width="1.8"/>
+                  <ellipse cx="101" cy="38" rx="13" ry="17" fill="#FFD166" stroke="#D97706" stroke-width="2"/>
+                  <ellipse cx="96" cy="31" rx="3.2" ry="5.5" fill="#FFFFFF" opacity="0.65" transform="rotate(-18 96 31)"/>
+                  <polygon points="98,55 104,55 101,59" fill="#D97706"/>
+                </g>
+                <!-- 氣球 3（右內 - 青） -->
+                <g id="balloon3" class="balloon-group">
+                  <path d="M139 55 Q137 86 137 112" fill="none" stroke="#94A3B8" stroke-width="1.8"/>
+                  <ellipse cx="139" cy="38" rx="13" ry="17" fill="#4ECDC4" stroke="#0D9488" stroke-width="2"/>
+                  <ellipse cx="134" cy="31" rx="3.2" ry="5.5" fill="#FFFFFF" opacity="0.55" transform="rotate(-18 134 31)"/>
+                  <polygon points="136,55 142,55 139,59" fill="#0D9488"/>
+                </g>
+                <!-- 氣球 4（右外 - 紫） -->
+                <g id="balloon4" class="balloon-group">
+                  <path d="M172 67 Q152 94 139 112" fill="none" stroke="#94A3B8" stroke-width="1.8"/>
+                  <ellipse cx="172" cy="50" rx="13" ry="17" fill="#A78BFA" stroke="#7C3AED" stroke-width="2"/>
+                  <ellipse cx="167" cy="43" rx="3.2" ry="5.5" fill="#FFFFFF" opacity="0.55" transform="rotate(-18 167 43)"/>
+                  <polygon points="169,67 175,67 172,71" fill="#7C3AED"/>
+                </g>
+
+                <!-- 可愛小熊 -->
+                <g id="cuteBear">
+                  <!-- 耳朵 -->
+                  <circle cx="103" cy="82" r="8" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
+                  <circle cx="103" cy="82" r="4" fill="#F4C7A1"/>
+                  <circle cx="137" cy="82" r="8" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
+                  <circle cx="137" cy="82" r="4" fill="#F4C7A1"/>
+                  <!-- 身體 -->
+                  <ellipse cx="120" cy="123" rx="18" ry="17" fill="#FF8C42" stroke="#8C5832" stroke-width="2"/>
+                  <!-- 手掌 -->
+                  <circle cx="101" cy="112" r="6" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
+                  <circle cx="139" cy="112" r="6" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
+
+                  <!-- 雙腳：漂浮／懸空姿勢 -->
+                  <g id="bearLegsStand">
+                    <ellipse cx="109" cy="138" rx="7" ry="5" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
+                    <ellipse cx="131" cy="138" rx="7" ry="5" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
+                  </g>
+
+                  <!-- 雙腳：跌坐地上姿勢（腳底肉球朝前張開） -->
+                  <g id="bearLegsSit" style="display:none">
+                    <ellipse cx="101" cy="135" rx="9" ry="7.5" fill="#C68B59" stroke="#8C5832" stroke-width="2" transform="rotate(-14 101 135)"/>
+                    <ellipse cx="100" cy="136" rx="4.5" ry="3.6" fill="#F4C7A1" transform="rotate(-14 100 136)"/>
+                    <ellipse cx="139" cy="135" rx="9" ry="7.5" fill="#C68B59" stroke="#8C5832" stroke-width="2" transform="rotate(14 139 135)"/>
+                    <ellipse cx="140" cy="136" rx="4.5" ry="3.6" fill="#F4C7A1" transform="rotate(14 140 136)"/>
+                  </g>
+
+                  <!-- 頭部 -->
+                  <ellipse cx="120" cy="98" rx="22" ry="19" fill="#C68B59" stroke="#8C5832" stroke-width="2"/>
+                  <ellipse cx="120" cy="103" rx="9" ry="7" fill="#FDE8D7"/>
+                  <ellipse cx="120" cy="100" rx="3.2" ry="2.2" fill="#5C3A21"/>
+                  <circle cx="105" cy="102" r="3.2" fill="#FF9AA2" opacity="0.7"/>
+                  <circle cx="135" cy="102" r="3.2" fill="#FF9AA2" opacity="0.7"/>
+
+                  <!-- 表情 -->
+                  <g id="bearFaceHappy">
+                    <circle cx="112" cy="94" r="2.3" fill="#3B2314"/>
+                    <circle cx="128" cy="94" r="2.3" fill="#3B2314"/>
+                    <path d="M116 105 Q120 109 124 105" fill="none" stroke="#5C3A21" stroke-width="2" stroke-linecap="round"/>
+                  </g>
+                  <g id="bearFaceWorried" style="display:none">
+                    <circle cx="112" cy="94" r="2.5" fill="#3B2314"/>
+                    <circle cx="128" cy="94" r="2.5" fill="#3B2314"/>
+                    <circle cx="120" cy="106" r="2.5" fill="none" stroke="#5C3A21" stroke-width="1.8"/>
+                    <path d="M142 86 Q146 90 142 93 Q138 90 142 86 Z" fill="#60A5FA"/>
+                  </g>
+                  <g id="bearFaceWin" style="display:none">
+                    <path d="M109 95 Q112 90 115 95" fill="none" stroke="#3B2314" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M125 95 Q128 90 131 95" fill="none" stroke="#3B2314" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M115 104 Q120 111 125 104" fill="#FF6B6B" stroke="#5C3A21" stroke-width="1.8" stroke-linecap="round"/>
+                  </g>
+                  <g id="bearFaceDizzy" style="display:none">
+                    <path d="M109 92 L114 97 M114 92 L109 97" stroke="#5C3A21" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M126 92 L131 97 M131 92 L126 97" stroke="#5C3A21" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M115 106 Q117.5 103 120 106 Q122.5 109 125 106" fill="none" stroke="#5C3A21" stroke-width="2" stroke-linecap="round"/>
+                  </g>
+                </g>
               </g>
             </g>
           </svg>
@@ -1642,18 +1649,28 @@
     const STORAGE_DAILY = "en_vocab_daily_v1";
     const STORAGE_PROGRESS = "en_vocab_progress_v1";
 
-    // 套用日文版十關規則（Lv.1 ~ Lv.10，含專屬獎章／獎盃勉勵圖示）
+    // 二十關規則（每關不低於 60 秒；Lv.1~10 維持原秒／題難度，Lv.11~20 順勢延伸）
     const MATCH_STAGES = [
-      { level: 1,  code: "Lv.1",  pairs: 15, limit: 45, icon: "🎉", subIcons: "⭐ ✨ ⭐",      badge: "🎊 好棒的開始！",         praise: "踏出第一步超棒的，繼續加油！" },
-      { level: 2,  code: "Lv.2",  pairs: 20, limit: 52, icon: "🎖️", subIcons: "⭐ 🎖️ ⭐",     badge: "🎖️ 獲得：順手小獎章",     praise: "手速越來越順囉，表現很讚！" },
-      { level: 3,  code: "Lv.3",  pairs: 25, limit: 55, icon: "🥉", subIcons: "✨ 🥉 ✨",      badge: "🥉 獲得：銅牌小勇士",     praise: "太厲害了，拿到銅牌囉！" },
-      { level: 4,  code: "Lv.4",  pairs: 30, limit: 60, icon: "🏅", subIcons: "⭐ 🏅 ⭐",      badge: "🏅 獲得：閃亮榮譽章",     praise: "節奏抓得超穩，給你拍拍手！" },
-      { level: 5,  code: "Lv.5",  pairs: 35, limit: 65, icon: "🥈", subIcons: "🎖️ 🥈 🎖️",    badge: "🥈 獲得：銀牌小達人",     praise: "已經闖過一半啦，銀牌到手！" },
-      { level: 6,  code: "Lv.6",  pairs: 40, limit: 68, icon: "🥇", subIcons: "✨ 🥇 ✨",      badge: "🥇 獲得：金牌小飛俠",     praise: "眼明手快！耀眼金牌屬於你！" },
-      { level: 7,  code: "Lv.7",  pairs: 45, limit: 72, icon: "🏆", subIcons: "🏅 🏆 🏅",     badge: "🏆 獲得：疾速小獎盃",     praise: "速度飛快，第一個獎盃到手！" },
-      { level: 8,  code: "Lv.8",  pairs: 50, limit: 75, icon: "🏆", subIcons: "⚡ 🏆 ⚡",      badge: "🏆 獲得：閃電冠軍盃",     praise: "不可思議的反應力，太強了！" },
-      { level: 9,  code: "Lv.9",  pairs: 55, limit: 77, icon: "🏆", subIcons: "👑 🏆 👑",     badge: "👑 獲得：超級大師盃",     praise: "只差最後一關就能全破啦！" },
-      { level: 10, code: "Lv.10", pairs: 60, limit: 78, icon: "👑", subIcons: "🏆 🥇 🎖️ 🏆", badge: "👑 榮獲：傳奇總冠軍獎盃！", praise: "十關全破！你是最強單字小冠軍！" }
+      { level: 1,  code: "Lv.1",  pairs: 20,  limit: 60,  icon: "🎉", subIcons: "⭐ ✨ ⭐",      badge: "🎊 好棒的開始！",         praise: "踏出第一步超棒的，繼續加油！" },
+      { level: 2,  code: "Lv.2",  pairs: 25,  limit: 65,  icon: "🎈", subIcons: "⭐ 🎈 ⭐",     badge: "🎈 獲得：暖身氣球章",     praise: "手感越來越熱囉，表現很讚！" },
+      { level: 3,  code: "Lv.3",  pairs: 30,  limit: 66,  icon: "🎖️", subIcons: "✨ 🎖️ ✨",     badge: "🎖️ 獲得：順手小獎章",     praise: "節奏抓得超穩，給你拍拍手！" },
+      { level: 4,  code: "Lv.4",  pairs: 35,  limit: 70,  icon: "🎀", subIcons: "⭐ 🎀 ⭐",     badge: "🎀 獲得：閃亮榮譽帶",     praise: "專注力滿分，速度超順暢！" },
+      { level: 5,  code: "Lv.5",  pairs: 40,  limit: 74,  icon: "🥉", subIcons: "🎖️ 🥉 🎖️",    badge: "🥉 獲得：銅牌小勇士",     praise: "闖過四分之一啦，銅牌到手！" },
+      { level: 6,  code: "Lv.6",  pairs: 45,  limit: 77,  icon: "🏅", subIcons: "✨ 🏅 ✨",     badge: "🏅 獲得：疾風榮譽章",     praise: "眼明手快，越來越像高手了！" },
+      { level: 7,  code: "Lv.7",  pairs: 50,  limit: 80,  icon: "🌟", subIcons: "⭐ 🌟 ⭐",     badge: "🌟 獲得：閃亮星星章",     praise: "反應超靈敏，繼續向前衝！" },
+      { level: 8,  code: "Lv.8",  pairs: 55,  limit: 83,  icon: "🥈", subIcons: "🎖️ 🥈 🎖️",    badge: "🥈 獲得：銀牌小達人",     praise: "太厲害了，耀眼銀牌入手！" },
+      { level: 9,  code: "Lv.9",  pairs: 60,  limit: 84,  icon: "💎", subIcons: "✨ 💎 ✨",     badge: "💎 獲得：閃耀寶石章",     praise: "快要突破一半囉，超級強！" },
+      { level: 10, code: "Lv.10", pairs: 65,  limit: 85,  icon: "🥇", subIcons: "🏅 🥇 🏅",     badge: "🥇 獲得：金牌小飛俠！",   praise: "過半數啦！閃亮金牌屬於你！" },
+      { level: 11, code: "Lv.11", pairs: 70,  limit: 90,  icon: "🚀", subIcons: "⭐ 🚀 ⭐",     badge: "🚀 獲得：火箭衝刺章",     praise: "進入下半場了，氣勢如虹！" },
+      { level: 12, code: "Lv.12", pairs: 75,  limit: 94,  icon: "⚡", subIcons: "✨ ⚡ ✨",     badge: "⚡ 獲得：閃電反射章",     praise: "這個速度太驚人啦！" },
+      { level: 13, code: "Lv.13", pairs: 80,  limit: 98,  icon: "🏅", subIcons: "🏅 ⚡ 🏅",     badge: "🏅 獲得：疾速精英章",     praise: "80 題也難不倒你，超強！" },
+      { level: 14, code: "Lv.14", pairs: 85,  limit: 102, icon: "🏆", subIcons: "⭐ 🏆 ⭐",     badge: "🏆 獲得：勇者小獎盃",     praise: "第一座獎盃到手，太神了！" },
+      { level: 15, code: "Lv.15", pairs: 90,  limit: 106, icon: "🏆", subIcons: "🎖️ 🏆 🎖️",    badge: "🏆 獲得：銀翼冠軍盃",     praise: "只剩最後 5 關，超級英雄！" },
+      { level: 16, code: "Lv.16", pairs: 95,  limit: 110, icon: "🏆", subIcons: "🥉 🏆 🥉",     badge: "🏆 獲得：火焰挑戰盃",     praise: "手感火熱，誰都擋不住你！" },
+      { level: 17, code: "Lv.17", pairs: 100, limit: 114, icon: "🏆", subIcons: "🥈 🏆 🥈",     badge: "🏆 獲得：百題大師盃！",   praise: "挑戰成功 100 題大關！" },
+      { level: 18, code: "Lv.18", pairs: 105, limit: 118, icon: "🏆", subIcons: "🥇 🏆 🥇",     badge: "🏆 獲得：金光王者盃",     praise: "不可思議的耐力與眼力！" },
+      { level: 19, code: "Lv.19", pairs: 110, limit: 121, icon: "🏆", subIcons: "👑 🏆 👑",     badge: "👑 獲得：終極準冠軍盃",   praise: "只差最後一關就大滿貫啦！" },
+      { level: 20, code: "Lv.20", pairs: 115, limit: 124, icon: "👑", subIcons: "🏆 🥇 🎖️ 🏆", badge: "👑 榮獲：傳奇總冠軍獎盃！", praise: "20 關全破！你是最強單字總冠軍！" }
     ];
 
     function getStageConfig(stageNum) {
@@ -1669,8 +1686,8 @@
     };
     let dailyStore = { basic: null, gept: null };
     let progress = {
-      basic: { dailyRound: 1, dailyBag: [], hm: {} },
-      gept: { dailyRound: 1, dailyBag: [], hm: {} }
+      basic: { dailyRound: 1, dailyBag: [], dailyStarted: false, hm: {} },
+      gept: { dailyRound: 1, dailyBag: [], dailyStarted: false, hm: {} }
     };
     let config = {
       bank: "basic",
@@ -1862,11 +1879,12 @@
     function ensureProgressBank(bankKey) {
       const p = progress[bankKey];
       if (!p || typeof p !== "object") {
-        progress[bankKey] = { dailyRound: 1, dailyBag: [], hm: {} };
+        progress[bankKey] = { dailyRound: 1, dailyBag: [], dailyStarted: false, hm: {} };
         return progress[bankKey];
       }
       if (!Number.isInteger(p.dailyRound) || p.dailyRound < 1) p.dailyRound = 1;
       if (!Array.isArray(p.dailyBag)) p.dailyBag = [];
+      if (typeof p.dailyStarted !== "boolean") p.dailyStarted = p.dailyBag.length > 0;
       if (!p.hm || typeof p.hm !== "object") p.hm = {};
       return p;
     }
@@ -1956,7 +1974,9 @@
 
       const validBag = p.dailyBag.filter(k => keySet.has(k));
       const dailyTotal = list.length;
-      const dailyDone = (p.dailyBag.length === 0 && dailyStore[bankKey]) ? dailyTotal : Math.max(0, dailyTotal - validBag.length);
+      const dailyDone = p.dailyStarted
+        ? Math.max(0, dailyTotal - validBag.length)
+        : 0;
 
       let mastered = 0, review = 0, fresh = 0;
       for (const w of list) {
@@ -2076,10 +2096,10 @@
       if (stageList.length) {
         const best = stageList[0];
         $("homeMatchDesc").textContent = best.allCleared
-          ? `🏆 已全破 Lv.10！最快 ${formatTimeMs(best.totalTimeMs)}`
-          : `最高通過 ${best.cleared} 關（Lv.${best.cleared}）｜共 10 關`;
+          ? `🏆 已全破 Lv.${MATCH_STAGES.length}！最快 ${formatTimeMs(best.totalTimeMs)}`
+          : `最高通過 ${best.cleared} 關（Lv.${best.cleared}）｜共 ${MATCH_STAGES.length} 關`;
       } else {
-        $("homeMatchDesc").textContent = `從 Lv.1 挑戰到 Lv.10，收集獎章與獎盃！`;
+        $("homeMatchDesc").textContent = `從 Lv.1 挑戰到 Lv.${MATCH_STAGES.length}，收集獎章與獎盃！`;
       }
     }
 
@@ -2148,7 +2168,7 @@
       }
       container.innerHTML = list.slice(0, 8).map((rec, idx) => {
         const titleTxt = rec.allCleared
-          ? `🏆 全破 Lv.10`
+          ? `🏆 全破 Lv.${MATCH_STAGES.length}`
           : (rec.cleared > 0 ? `過 ${rec.cleared} 關（Lv.${rec.cleared}）` : `未過關（Lv.1）`);
         const metaTop = (rec.allCleared && rec.totalTimeMs)
           ? `總時 ${formatTimeMs(rec.totalTimeMs)} ・ 準確率 ${rec.accuracy}%`
@@ -2169,18 +2189,8 @@
     }
 
     // =====================================================
-    // 6. 限時配對十關制（Lv.1 ~ Lv.10，套用日文版關卡規則）
+    // 6. 限時配對二十關制（Lv.1 ~ Lv.20，每關 ≥ 60 秒）
     // =====================================================
-    function renderStagePreviewList() {
-      const el = $("stagePreviewList");
-      el.innerHTML = MATCH_STAGES.map(s => `
-        <div class="stage-chip ${s.level === 10 ? "trophy" : ""}">
-          <span class="stage-chip-left"><span>${s.icon}</span><span>${s.code}</span></span>
-          <span class="stage-chip-right">${s.pairs} 題／${s.limit} 秒</span>
-        </div>
-      `).join("");
-    }
-
     function openMatchSetup() {
       sfxTap();
       showScreen("screenMatchSetup");
@@ -2189,20 +2199,6 @@
       $("timerIcon").textContent = "⏱️";
       $("timerPill").classList.remove("urgent");
       $("timerText").textContent = formatCountdown(MATCH_STAGES[0].limit);
-      $("setupBankBadge").textContent = BANK_META[config.bank].label;
-
-      const bankRec = ensureRecordsBank(config.bank);
-      const stageList = bankRec.stage;
-      if (stageList.length) {
-        const best = stageList[0];
-        $("setupBestHint").textContent = best.allCleared
-          ? `🏆 最高紀錄：全破 Lv.10（總時 ${formatTimeMs(best.totalTimeMs)}）`
-          : `🏆 最高紀錄：通過 ${best.cleared} 關（共配對 ${best.totalMatched} 組）`;
-      } else {
-        $("setupBestHint").textContent = "快來挑戰通過 Lv.1～Lv.10，把總冠軍獎盃抱回家！";
-      }
-
-      renderStagePreviewList();
     }
 
     function drawDistinctPairs(pairCount) {
@@ -2439,20 +2435,20 @@
         launchConfetti();
         modal.classList.add("grand-win");
         $("stageClearTitle").style.color = "#B45309";
-        $("stageClearTitle").textContent = `恭喜全破 Lv.10！`;
+        $("stageClearTitle").textContent = `恭喜全破 Lv.${MATCH_STAGES.length}！`;
         $("stageClearInfo").textContent = `${cfg.praise} ｜ 本關剩餘 ${remainSec.toFixed(1)} 秒・準確率 ${stageAcc}%`;
-        $("stageNextInfo").innerHTML = `累計總用時：<b>${formatTimeMs(matchGame.totalTimeMs)}</b><br/>全部 10 枚獎章與獎盃都收集完成囉！`;
+        $("stageNextInfo").innerHTML = `累計總用時：<b>${formatTimeMs(matchGame.totalTimeMs)}</b><br/>全部 ${MATCH_STAGES.length} 枚獎章與獎盃都收集完成囉！`;
         $("btnNextStage").textContent = `🏆 查看總成績！`;
       } else {
         const nextCfg = getStageConfig(matchGame.stage + 1);
-        if (cfg.level === 5 || cfg.level === 7 || cfg.level === 8) {
+        if ([5, 10, 14, 17].includes(cfg.level)) {
           sfxCastleWin();
           launchConfetti();
         } else {
           sfxWin();
         }
-        modal.classList.toggle("grand-win", cfg.level >= 7);
-        $("stageClearTitle").style.color = cfg.level >= 7 ? "#B45309" : "#15803D";
+        modal.classList.toggle("grand-win", cfg.level >= 14);
+        $("stageClearTitle").style.color = cfg.level >= 14 ? "#B45309" : "#15803D";
         $("stageClearTitle").textContent = `${cfg.code} 過關！`;
         $("stageClearInfo").textContent = `${cfg.praise} ｜ 剩餘 ${remainSec.toFixed(1)} 秒・準確率 ${stageAcc}%`;
         $("stageNextInfo").innerHTML = `下一關：<b>${nextCfg.icon} ${nextCfg.code}</b><br/><b>${nextCfg.limit} 秒</b>內配對 <b>${nextCfg.pairs} 題</b>`;
@@ -2573,14 +2569,14 @@
       showResultScreen({
         pb: isPB,
         pbText: allCleared
-          ? `🏆 新紀錄！全破 10 關（${formatTimeMs(entry.totalTimeMs)}）`
+          ? `🏆 新紀錄！全破 ${MATCH_STAGES.length} 關（${formatTimeMs(entry.totalTimeMs)}）`
           : `🏆 新紀錄！一口氣通過 ${clearedStages} 關！`,
         subTitle: allCleared
-          ? `${BANK_META[matchGame.bank].short}・限時配對十關全破 🎉`
+          ? `${BANK_META[matchGame.bank].short}・限時配對二十關全破 🎉`
           : `${BANK_META[matchGame.bank].short}・限時配對闖關`,
         mainNum: allCleared ? formatTimeMs(entry.totalTimeMs) : `通過 ${clearedStages} 關`,
         details: allCleared
-          ? `👑 全破 Lv.1～Lv.10 ・ 總配對 ${matchGame.totalMatched} 組 ・ 準確率 ${accuracy}%`
+          ? `👑 全破 Lv.1～Lv.${MATCH_STAGES.length} ・ 總配對 ${matchGame.totalMatched} 組 ・ 準確率 ${accuracy}%`
           : `止步 ${matchGame.cfg.code}（${matchGame.stageMatched}/${matchGame.cfg.pairs}） ・ 總配對 ${matchGame.totalMatched} 組 ・ 準確率 ${accuracy}%`,
         showRank: true,
         rankBank: matchGame.bank,
@@ -2591,7 +2587,7 @@
     }
 
     // =====================================================
-    // 7. 氣球拼字遊戲（三態記憶＋3:7配額＋最久沒考優先）
+    // 7. 氣球拼字遊戲（三態記憶＋3:7配額＋小熊離地／傾斜／跌坐）
     // =====================================================
     const HM_TOTAL = 10;
     const HM_SURVIVAL_LIVES = 3;
@@ -2692,8 +2688,7 @@
       const stats = getBankProgressStats(config.bank);
       $("hmMemorySummary").innerHTML =
         `📊 <b>${BANK_META[config.bank].short}記憶狀態：</b>` +
-        `🆕 新字 <b>${stats.hmNew}</b> ・ 🔥 待加強 <b>${stats.hmReview}</b> ・ ✅ 已掌握 <b>${stats.hmMastered}</b><br/>` +
-        `（每 10 題最多 3 題待加強復仇，其餘優先出新單字；答對 1 次即掌握，再錯則降回待加強）`;
+        `🆕 新字 <b>${stats.hmNew}</b> ・ 🔥 待加強 <b>${stats.hmReview}</b> ・ ✅ 已掌握 <b>${stats.hmMastered}</b>`;
 
       const bankRec = ensureRecordsBank(config.bank);
       $("hmSurvDesc").textContent = bankRec.survivalBest
@@ -2804,15 +2799,64 @@
     }
 
     function updateBalloonGraphic(state) {
+      const w = hmGame.wrongCount;
       for (let i = 1; i <= HM_MAX_WRONG; i++) {
-        $("balloon" + i).classList.toggle("popped", i <= hmGame.wrongCount);
+        $("balloon" + i).classList.toggle("popped", i <= w);
+      }
+
+      const rig = $("bearRig");
+      const floatWrap = $("bearFloatWrap");
+      const shadow = $("bearShadow");
+      const legsStand = $("bearLegsStand");
+      const legsSit = $("bearLegsSit");
+      const puffs = $("impactPuffs");
+
+      // 依剩餘氣球數量調整高度、傾斜角度、地面陰影與坐姿
+      if (state === "lose" || w >= HM_MAX_WRONG) {
+        // 4 顆全破：跌坐在草地上、雙腳張開、揚塵特效
+        floatWrap.classList.remove("floating");
+        rig.style.transform = "translate(0px, 11px) rotate(0deg)";
+        shadow.style.transform = "scale(1.18)";
+        shadow.style.opacity = "0.88";
+        legsStand.style.display = "none";
+        legsSit.style.display = "inline";
+        puffs.style.display = "inline";
+      } else if (state === "win") {
+        // 答對獲救：開心穩穩浮在半空
+        floatWrap.classList.add("floating");
+        rig.style.transform = "translate(0px, -16px) rotate(0deg)";
+        shadow.style.transform = "scale(0.58)";
+        shadow.style.opacity = "0.3";
+        legsStand.style.display = "inline";
+        legsSit.style.display = "none";
+        puffs.style.display = "none";
+      } else {
+        // 進行中：
+        // 0 錯（4顆氣球）：高高離開地面漂浮
+        // 1 錯（3顆氣球）：下降一點、輕微傾斜 6°
+        // 2 錯（2顆氣球）：左側氣球全破，身體明顯傾斜 15°
+        // 3 錯（1顆氣球）：快貼近地面，大幅傾斜 22°
+        const poses = [
+          { tx: 0,  ty: -18, rot: 0,  sScale: 0.55, sOp: 0.28, bob: true },
+          { tx: 0,  ty: -10, rot: 6,  sScale: 0.72, sOp: 0.42, bob: true },
+          { tx: -3, ty: -2,  rot: 15, sScale: 0.86, sOp: 0.58, bob: false },
+          { tx: -5, ty: 5,   rot: 22, sScale: 0.96, sOp: 0.72, bob: false }
+        ];
+        const pose = poses[Math.min(w, 3)];
+        floatWrap.classList.toggle("floating", pose.bob);
+        rig.style.transform = `translate(${pose.tx}px, ${pose.ty}px) rotate(${pose.rot}deg)`;
+        shadow.style.transform = `scale(${pose.sScale})`;
+        shadow.style.opacity = String(pose.sOp);
+        legsStand.style.display = "inline";
+        legsSit.style.display = "none";
+        puffs.style.display = "none";
       }
 
       $("hmWinStars").style.display = state === "win" ? "inline" : "none";
-      $("bearFaceHappy").style.display = (state === "normal" && hmGame.wrongCount < 2) ? "inline" : "none";
-      $("bearFaceWorried").style.display = (state === "normal" && hmGame.wrongCount >= 2) ? "inline" : "none";
+      $("bearFaceHappy").style.display = (state === "normal" && w < 2) ? "inline" : "none";
+      $("bearFaceWorried").style.display = (state === "normal" && w >= 2) ? "inline" : "none";
       $("bearFaceWin").style.display = state === "win" ? "inline" : "none";
-      $("bearFaceDizzy").style.display = state === "lose" ? "inline" : "none";
+      $("bearFaceDizzy").style.display = (state === "lose" || w >= HM_MAX_WRONG) ? "inline" : "none";
     }
 
     function updateHmStatus() {
@@ -3044,7 +3088,8 @@
       };
 
       if (p.dailyBag.length === 0) {
-        refillBag(Boolean(dailyStore[bankKey]));
+        refillBag(Boolean(p.dailyStarted));
+        p.dailyStarted = true;
       }
 
       let safety = 0;
@@ -3327,7 +3372,7 @@
       tab.onclick = () => { sfxTap(); config.bank = tab.dataset.bank; saveConfig(); renderRecordsPage(); };
     });
 
-    // 限時配對十關設定與進行
+    // 限時配對二十關設定與進行
     $("btnGoMatchSetup").onclick = openMatchSetup;
     $("btnBackFromMatchSetup").onclick = () => { sfxTap(); renderHome(); };
     $("btnStartMatch").onclick = startMatchGame;
@@ -3399,7 +3444,7 @@
         saveBanks();
         dailyStore[config.bank] = null;
         saveDaily();
-        progress[config.bank] = { dailyRound: 1, dailyBag: [], hm: {} };
+        progress[config.bank] = { dailyRound: 1, dailyBag: [], dailyStarted: false, hm: {} };
         saveProgress();
         alert(`成功替換「${BANK_META[config.bank].label}」，共 ${list.length} 個單字！已同步重置此字庫學習進度。`);
         renderHome();
@@ -3421,7 +3466,7 @@
         saveBanks();
         dailyStore[config.bank] = null;
         saveDaily();
-        progress[config.bank] = { dailyRound: 1, dailyBag: [], hm: {} };
+        progress[config.bank] = { dailyRound: 1, dailyBag: [], dailyStarted: false, hm: {} };
         saveProgress();
         alert("已還原預設字庫！");
         renderHome();
@@ -3430,7 +3475,7 @@
 
     $("btnResetProgress").onclick = () => {
       if (confirm(`確定要重置「${BANK_META[config.bank].label}」的學習進度（本日輪詢＋氣球掌握狀態）嗎？排行榜紀錄會保留。`)) {
-        progress[config.bank] = { dailyRound: 1, dailyBag: [], hm: {} };
+        progress[config.bank] = { dailyRound: 1, dailyBag: [], dailyStarted: false, hm: {} };
         saveProgress();
         dailyStore[config.bank] = null;
         saveDaily();
