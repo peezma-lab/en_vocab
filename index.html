@@ -2545,16 +2545,35 @@
     }
 
     // 累積 2 組空位後才一起洗牌補位（防作弊，且不重建 DOM、不鎖定其他卡片點擊）
+    function getRefillDelayMs(emptyCount) {
+      if (emptyCount >= 4) return 60;   // 空 4~5 組：幾乎立刻補上
+      if (emptyCount === 3) return 220; // 空 3 組：明顯加速補位
+      return 420;                       // 空 2 組：稍慢淡入（反盲點）
+    }
+
     function scheduleMatchRefill() {
       if (!matchGame || matchGame.ended || matchGame.stagePaused) return;
       const remainToQueue = matchGame.cfg.pairs - matchGame.stageQueued;
       if (remainToQueue <= 0) return;
       const emptyCount = Math.min(matchGame.emptyL.length, matchGame.emptyR.length);
       if (emptyCount < 2) return;
-      if (matchGame.refillTimer) return;
 
+      const delay = getRefillDelayMs(emptyCount);
+      const now = performance.now();
+
+      // 若原本已有排程，且新空位讓等待時間變短，就提早觸發（不讓快手乾等）
+      if (matchGame.refillTimer) {
+        const scheduledAt = matchGame.refillDueAt || now;
+        const targetAt = now + delay;
+        if (targetAt >= scheduledAt) return;
+        clearTimeout(matchGame.refillTimer);
+        matchGame.refillTimer = null;
+      }
+
+      matchGame.refillDueAt = now + delay;
       matchGame.refillTimer = setTimeout(() => {
         matchGame.refillTimer = null;
+        matchGame.refillDueAt = 0;
         if (!matchGame || matchGame.ended || matchGame.stagePaused) return;
 
         const remain = matchGame.cfg.pairs - matchGame.stageQueued;
@@ -2582,7 +2601,7 @@
           fillTileButton(matchGame.leftButtons[li], "L", li, assignL[i].id, assignL[i].item, true);
           fillTileButton(matchGame.rightButtons[ri], "R", ri, assignR[i].id, assignR[i].item, true);
         }
-      }, 160);
+      }, delay);
     }
 
     function onMatchTileTap(e) {
