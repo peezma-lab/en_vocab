@@ -899,7 +899,6 @@
       transition: width 0.25s ease;
     }
     .prog-bar.daily > div { background: linear-gradient(90deg, #FF9F43, #FF7A33); }
-    .prog-bar.hm > div { background: linear-gradient(90deg, #34D399, #10B981); }
     .prog-sub {
       font-size: 11.5px;
       color: var(--text-sub);
@@ -1081,21 +1080,14 @@
       </div>
 
       <div class="card-box">
-        <h3>📚 學習進度總覽</h3>
+        <h3>📚 已複習單字</h3>
         <div class="prog-row">
           <div class="prog-head">
-            <span>📅 本日單字輪詢進度</span>
-            <span id="recDailyProgText">第 1 輪・0 / 329</span>
+            <span>📅 每日 8 字練習進度</span>
+            <span id="recDailyProgText">0 / 329 字 (0%)</span>
           </div>
           <div class="prog-bar daily"><div id="recDailyProgFill" style="width:0%"></div></div>
-        </div>
-        <div class="prog-row">
-          <div class="prog-head">
-            <span>🎈 氣球拼字已掌握</span>
-            <span id="recHmProgText">0 / 329</span>
-          </div>
-          <div class="prog-bar hm"><div id="recHmProgFill" style="width:0%"></div></div>
-          <div class="prog-sub" id="recHmProgSub">🆕 未遇過 329 字 ・ 🔥 待加強 0 字 ・ ✅ 已掌握 0 字</div>
+          <div class="prog-sub" id="recDailyProgSub">第 1 輪 ・ 還有 329 字尚未複習</div>
         </div>
       </div>
 
@@ -1227,7 +1219,7 @@
     </div>
 
     <!-- ===================================== -->
-    <!-- 遊戲 1：限時配對二十關進行中（原位消去＋累積2組補位） -->
+    <!-- 遊戲 1：限時配對二十關進行中（原位消去＋累積2組動態補位） -->
     <!-- ===================================== -->
     <div id="screenMatch" class="hidden" style="flex:1; display:flex; flex-direction:column; min-height:0; position:relative;">
       <div class="header-info">
@@ -1260,9 +1252,7 @@
       <div class="stage-overlay hidden" id="timeoutOverlay">
         <div class="stage-modal timeout-modal">
           <svg viewBox="0 0 180 120" class="timeout-svg" aria-label="加油小熊與鬧鐘">
-            <!-- 柔雲背景 -->
             <ellipse cx="90" cy="106" rx="64" ry="9" fill="#DCEEFF"/>
-            <!-- 可愛鬧鐘（右上） -->
             <g transform="translate(122, 16)">
               <circle cx="8" cy="4" r="7" fill="#FF9F43" stroke="#C26A18" stroke-width="2"/>
               <circle cx="34" cy="4" r="7" fill="#FF9F43" stroke="#C26A18" stroke-width="2"/>
@@ -1272,33 +1262,25 @@
               <line x1="21" y1="24" x2="29" y2="27" stroke="#FF7A33" stroke-width="2.5" stroke-linecap="round"/>
               <circle cx="21" cy="24" r="2.2" fill="#1E293B"/>
             </g>
-            <!-- 加油小熊（揮手安慰） -->
             <g transform="translate(22, 8)">
-              <!-- 耳朵 -->
               <circle cx="40" cy="28" r="10" fill="#C68B59" stroke="#8C5832" stroke-width="2.2"/>
               <circle cx="40" cy="28" r="5" fill="#F4C7A1"/>
               <circle cx="78" cy="28" r="10" fill="#C68B59" stroke="#8C5832" stroke-width="2.2"/>
               <circle cx="78" cy="28" r="5" fill="#F4C7A1"/>
-              <!-- 身體 -->
               <ellipse cx="59" cy="80" rx="22" ry="20" fill="#FF8C42" stroke="#8C5832" stroke-width="2.2"/>
-              <!-- 揮揮手 -->
               <circle cx="35" cy="70" r="7" fill="#C68B59" stroke="#8C5832" stroke-width="2.2"/>
               <circle cx="84" cy="60" r="7" fill="#C68B59" stroke="#8C5832" stroke-width="2.2"/>
-              <!-- 腳腳 -->
               <ellipse cx="46" cy="96" rx="9" ry="6.5" fill="#C68B59" stroke="#8C5832" stroke-width="2.2"/>
               <ellipse cx="72" cy="96" rx="9" ry="6.5" fill="#C68B59" stroke="#8C5832" stroke-width="2.2"/>
-              <!-- 頭 -->
               <ellipse cx="59" cy="48" rx="27" ry="23" fill="#C68B59" stroke="#8C5832" stroke-width="2.2"/>
               <ellipse cx="59" cy="54" rx="11" ry="8.5" fill="#FDE8D7"/>
               <ellipse cx="59" cy="50" rx="3.6" ry="2.6" fill="#5C3A21"/>
-              <!-- 腮紅與溫柔笑臉 -->
               <circle cx="41" cy="53" r="4" fill="#FF9AA2" opacity="0.72"/>
               <circle cx="77" cy="53" r="4" fill="#FF9AA2" opacity="0.72"/>
               <path d="M47 45 Q50 42 53 45" fill="none" stroke="#3B2314" stroke-width="2.2" stroke-linecap="round"/>
               <path d="M65 45 Q68 42 71 45" fill="none" stroke="#3B2314" stroke-width="2.2" stroke-linecap="round"/>
               <path d="M54 57 Q59 61 64 57" fill="none" stroke="#5C3A21" stroke-width="2.2" stroke-linecap="round"/>
             </g>
-            <!-- 愛心與小星星 -->
             <text x="16" y="42" font-size="18">💖</text>
             <text x="148" y="88" font-size="16">✨</text>
             <text x="18" y="92" font-size="15">⭐</text>
@@ -2235,12 +2217,10 @@
       const bankRec = ensureRecordsBank(config.bank);
       const stats = getBankProgressStats(config.bank);
       const dailyPct = stats.dailyTotal ? Math.round((stats.dailyDone / stats.dailyTotal) * 100) : 0;
-      const hmPct = stats.hmTotal ? Math.round((stats.hmMastered / stats.hmTotal) * 100) : 0;
-      $("recDailyProgText").textContent = `第 ${stats.dailyRound} 輪・${stats.dailyDone} / ${stats.dailyTotal} 字`;
+      const dailyRemain = Math.max(0, stats.dailyTotal - stats.dailyDone);
+      $("recDailyProgText").textContent = `${stats.dailyDone} / ${stats.dailyTotal} 字 (${dailyPct}%)`;
       $("recDailyProgFill").style.width = `${dailyPct}%`;
-      $("recHmProgText").textContent = `${stats.hmMastered} / ${stats.hmTotal} 字 (${hmPct}%)`;
-      $("recHmProgFill").style.width = `${hmPct}%`;
-      $("recHmProgSub").textContent = `🆕 未遇過 ${stats.hmNew} 字 ・ 🔥 待加強 ${stats.hmReview} 字 ・ ✅ 已掌握 ${stats.hmMastered} 字`;
+      $("recDailyProgSub").textContent = `第 ${stats.dailyRound} 輪 ・ 還有 ${dailyRemain} 字尚未複習`;
 
       const dSaved = dailyStore[config.bank];
       if (dSaved && dSaved.date === todayKey() && dSaved.done) {
@@ -2457,6 +2437,7 @@
           emptyL: [],
           emptyR: [],
           refillTimer: null,
+          refillDueAt: 0,
           selectedLeft: null,
           selectedRight: null,
           stageStartTime: now,
@@ -2506,6 +2487,7 @@
       matchGame.rightItems = [null, null, null, null, null];
       matchGame.selectedLeft = null;
       matchGame.selectedRight = null;
+      matchGame.refillDueAt = 0;
 
       const initialPairs = drawDistinctPairsExcluding(5, []);
       const leftList = shuffle(initialPairs);
@@ -2544,11 +2526,11 @@
       }
     }
 
-    // 累積 2 組空位後才一起洗牌補位（防作弊，且不重建 DOM、不鎖定其他卡片點擊）
+    // 依場上空位數量決定補位延遲：空位越少越慢、空位越多越快
     function getRefillDelayMs(emptyCount) {
-      if (emptyCount >= 4) return 60;   // 空 4~5 組：幾乎立刻補上
-      if (emptyCount === 3) return 220; // 空 3 組：明顯加速補位
-      return 420;                       // 空 2 組：稍慢淡入（反盲點）
+      if (emptyCount >= 4) return 60;
+      if (emptyCount === 3) return 220;
+      return 420;
     }
 
     function scheduleMatchRefill() {
@@ -2561,7 +2543,6 @@
       const delay = getRefillDelayMs(emptyCount);
       const now = performance.now();
 
-      // 若原本已有排程，且新空位讓等待時間變短，就提早觸發（不讓快手乾等）
       if (matchGame.refillTimer) {
         const scheduledAt = matchGame.refillDueAt || now;
         const targetAt = now + delay;
@@ -2581,7 +2562,6 @@
         if (remain <= 0 || avail < 2) return;
 
         const toDeal = Math.min(avail, remain);
-        // 若剩餘空位大於欲補題數（例如最後只剩 1 題但有 2 個空位），隨機挑選位置避免可預測
         if (matchGame.emptyL.length > toDeal) matchGame.emptyL = shuffle(matchGame.emptyL);
         if (matchGame.emptyR.length > toDeal) matchGame.emptyR = shuffle(matchGame.emptyR);
 
@@ -2665,7 +2645,6 @@
           return;
         }
 
-        // 等累積 2 組空位後再一起補進新單字
         scheduleMatchRefill();
       } else {
         matchGame.streak = 0;
@@ -2701,7 +2680,6 @@
         ? Math.round((matchGame.stageCorrect / matchGame.stageAttempts) * 100)
         : 100;
 
-      // 保存最高破關關卡紀錄（重玩低關卡不會覆蓋較高紀錄）
       const p = ensureProgressBank(matchGame.bank);
       if (cfg.level > p.matchMaxCleared) {
         p.matchMaxCleared = cfg.level;
@@ -2880,7 +2858,6 @@
       if (allCleared) {
         showResultScreen(resultOpts);
       } else {
-        // 時間到闖關失敗：顯示可愛鼓勵畫面，不直接跳回選單
         $("timeoutTitle").textContent = "時間到囉，下次再來加油！";
         $("timeoutInfo").innerHTML = `<b>${matchGame.cfg.code}</b> 已完成 <b>${matchGame.stageMatched} / ${matchGame.cfg.pairs}</b> 題・準確率 ${stageAcc}%<br/>你已經很棒囉，休息一下再挑戰一次吧～`;
         $("btnTimeoutRetry").textContent = `🔁 再挑戰 ${matchGame.cfg.code}`;
