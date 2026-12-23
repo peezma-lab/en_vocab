@@ -1784,8 +1784,8 @@
     };
     let dailyStore = { basic: null, gept: null };
     let progress = {
-      basic: { dailyRound: 1, dailyBag: [], dailyStarted: false, hm: {}, matchMaxCleared: 0 },
-      gept: { dailyRound: 1, dailyBag: [], dailyStarted: false, hm: {}, matchMaxCleared: 0 }
+      basic: { dailyRound: 1, dailyBag: [], dailyStarted: false, dailyTested: [], hm: {}, matchMaxCleared: 0 },
+      gept: { dailyRound: 1, dailyBag: [], dailyStarted: false, dailyTested: [], hm: {}, matchMaxCleared: 0 }
     };
     let config = {
       bank: "basic",
@@ -1976,12 +1976,13 @@
     function ensureProgressBank(bankKey) {
       const p = progress[bankKey];
       if (!p || typeof p !== "object") {
-        progress[bankKey] = { dailyRound: 1, dailyBag: [], dailyStarted: false, hm: {}, matchMaxCleared: 0 };
+        progress[bankKey] = { dailyRound: 1, dailyBag: [], dailyStarted: false, dailyTested: [], hm: {}, matchMaxCleared: 0 };
         return progress[bankKey];
       }
       if (!Number.isInteger(p.dailyRound) || p.dailyRound < 1) p.dailyRound = 1;
       if (!Array.isArray(p.dailyBag)) p.dailyBag = [];
       if (typeof p.dailyStarted !== "boolean") p.dailyStarted = p.dailyBag.length > 0;
+      if (!Array.isArray(p.dailyTested)) p.dailyTested = [];
       if (!p.hm || typeof p.hm !== "object") p.hm = {};
       if (!Number.isInteger(p.matchMaxCleared) || p.matchMaxCleared < 0) p.matchMaxCleared = 0;
       if (p.matchMaxCleared > MATCH_STAGES.length) p.matchMaxCleared = MATCH_STAGES.length;
@@ -2025,16 +2026,37 @@
         const d = localStorage.getItem(STORAGE_DAILY);
         if (d) dailyStore = { basic: null, gept: null, ...JSON.parse(d) };
       } catch {}
+      let hadBasicTested = false;
+      let hadGeptTested = false;
       try {
         const p = localStorage.getItem(STORAGE_PROGRESS);
         if (p) {
           const parsed = JSON.parse(p);
-          if (parsed.basic) progress.basic = parsed.basic;
-          if (parsed.gept) progress.gept = parsed.gept;
+          if (parsed.basic) {
+            hadBasicTested = Array.isArray(parsed.basic.dailyTested);
+            progress.basic = parsed.basic;
+          }
+          if (parsed.gept) {
+            hadGeptTested = Array.isArray(parsed.gept.dailyTested);
+            progress.gept = parsed.gept;
+          }
         }
       } catch {}
       ensureProgressBank("basic");
       ensureProgressBank("gept");
+
+      [["basic", hadBasicTested], ["gept", hadGeptTested]].forEach(([bk, hadField]) => {
+        if (!hadField && dailyStore[bk] && dailyStore[bk].done && Array.isArray(dailyStore[bk].words)) {
+          const keySet = new Set(eligibleVocab(bk).map(wordKey));
+          const seeded = new Set(progress[bk].dailyTested);
+          dailyStore[bk].words.forEach(w => {
+            const k = wordKey(w);
+            if (keySet.has(k)) seeded.add(k);
+          });
+          progress[bk].dailyTested = Array.from(seeded);
+          saveProgress();
+        }
+      });
 
       try {
         const c = localStorage.getItem(STORAGE_CONFIG);
@@ -2071,11 +2093,9 @@
       const list = eligibleVocab(bankKey);
       const keySet = new Set(list.map(wordKey));
 
-      const validBag = p.dailyBag.filter(k => keySet.has(k));
+      const testedSet = new Set(p.dailyTested.filter(k => keySet.has(k)));
       const dailyTotal = list.length;
-      const dailyDone = p.dailyStarted
-        ? Math.max(0, dailyTotal - validBag.length)
-        : 0;
+      const dailyDone = testedSet.size;
 
       let mastered = 0, review = 0, fresh = 0;
       for (const w of list) {
@@ -3340,45 +3360,71 @@
     // =====================================================
     // 8. 本日單字練習（跨局整本輪詢袋，輪完一圈才重複）
     // =====================================================
-    function drawDaily8FromBag(bankKey) {
+    function markDailyTested(word, bankKey = config.bank) {
+      if (!word) return;
+      const p = ensureProgressBank(bankKey);
+      const k = wordKey(word);
+      if (!p.dailyTested.includes(k)) {
+        p.dailyTested.push(k);
+        saveProgress();
+      }
+    }
+
+    function drawDaily8FromBag(bankKey, prevWords = []) {
       const p = ensureProgressBank(bankKey);
       const list = eligibleVocab(bankKey);
       const keyMap = new Map(list.map(w => [wordKey(w), w]));
       const targetCount = Math.min(8, list.length);
 
-      p.dailyBag = p.dailyBag.filter(k => keyMap.has(k));
+      p.dailyTested = p.dailyTested.filter(k => keyMap.has(k));
+      const testedSet = new Set(p.dailyTested);
+
+      // 濾掉已考過或無效的項目，並把先前只瀏覽未考過的字放回袋尾
+      p.dailyBag = p.dailyBag.filter(k => keyMap.has(k) && !testedSet.has(k));
+      const bagSet = new Set(p.dailyBag);
+      const returnedKeys = [];
+      for (const pw of (prevWords || [])) {
+        const pk = wordKey(pw);
+        if (keyMap.has(pk) && !testedSet.has(pk) && !bagSet.has(pk)) {
+          returnedKeys.push(pk);
+          bagSet.add(pk);
+        }
+      }
+      if (returnedKeys.length) {
+        p.dailyBag = p.dailyBag.concat(shuffle(returnedKeys));
+      }
+
+      const allKeys = Array.from(keyMap.keys());
+      const untestedKeys = allKeys.filter(k => !testedSet.has(k));
 
       let wrappedRound = false;
-      const picked = [];
-      const usedEn = new Set();
-      const deferred = [];
-
-      const refillBag = (isNewRound) => {
-        if (isNewRound) {
+      if (untestedKeys.length === 0) {
+        if (p.dailyStarted || testedSet.size > 0) {
           p.dailyRound++;
           wrappedRound = true;
         }
-        p.dailyBag = shuffle(Array.from(keyMap.keys()));
-      };
-
-      if (p.dailyBag.length === 0) {
-        refillBag(Boolean(p.dailyStarted));
+        p.dailyTested = [];
+        testedSet.clear();
+        p.dailyBag = shuffle(allKeys);
+        p.dailyStarted = true;
+      } else if (p.dailyBag.length === 0) {
+        p.dailyBag = shuffle(untestedKeys);
+        p.dailyStarted = true;
+      } else {
         p.dailyStarted = true;
       }
 
+      const picked = [];
+      const usedEn = new Set();
+      const pickedKeys = new Set();
+      const deferred = [];
+
+      // 1) 從本輪未考過的袋子抽取
       let safety = 0;
-      while (picked.length < targetCount && safety < list.length * 3) {
+      while (picked.length < targetCount && p.dailyBag.length > 0 && safety < list.length * 3) {
         safety++;
-        if (p.dailyBag.length === 0) {
-          if (deferred.length > 0 && picked.length + deferred.length >= targetCount && !wrappedRound) {
-            refillBag(true);
-            p.dailyBag = deferred.concat(p.dailyBag);
-            deferred.length = 0;
-          } else {
-            refillBag(true);
-          }
-        }
         const k = p.dailyBag.shift();
+        if (testedSet.has(k) || pickedKeys.has(k)) continue;
         const w = keyMap.get(k);
         if (!w) continue;
         const enLow = w.en.toLowerCase();
@@ -3387,14 +3433,47 @@
           continue;
         }
         usedEn.add(enLow);
+        pickedKeys.add(k);
         picked.push(w);
       }
 
+      // 2) 若仍有未在袋中的未考過字，優先補抽
+      if (picked.length < targetCount) {
+        const missingUntested = shuffle(allKeys.filter(k => !testedSet.has(k) && !pickedKeys.has(k) && !deferred.includes(k)));
+        for (const k of missingUntested) {
+          if (picked.length >= targetCount) break;
+          const w = keyMap.get(k);
+          if (!w) continue;
+          const enLow = w.en.toLowerCase();
+          if (usedEn.has(enLow)) {
+            deferred.push(k);
+            continue;
+          }
+          usedEn.add(enLow);
+          pickedKeys.add(k);
+          picked.push(w);
+        }
+      }
+
+      // 3) 若本輪未考過字不足 8 個，以本輪已考過字補滿 8 題（不提前重置 dailyTested）
+      if (picked.length < targetCount) {
+        const fillers = shuffle(allKeys.filter(k => !pickedKeys.has(k)));
+        for (const k of fillers) {
+          if (picked.length >= targetCount) break;
+          const w = keyMap.get(k);
+          if (!w) continue;
+          const enLow = w.en.toLowerCase();
+          if (usedEn.has(enLow)) continue;
+          usedEn.add(enLow);
+          pickedKeys.add(k);
+          picked.push(w);
+        }
+      }
+
       if (deferred.length) {
-        const pickedSet = new Set(picked.map(wordKey));
         const existing = new Set(p.dailyBag);
         for (const dk of deferred) {
-          if (!pickedSet.has(dk) && !existing.has(dk)) {
+          if (!pickedKeys.has(dk) && !testedSet.has(dk) && !existing.has(dk)) {
             p.dailyBag.push(dk);
             existing.add(dk);
           }
@@ -3411,7 +3490,8 @@
       if (!forceNew && saved && saved.date === tKey && Array.isArray(saved.words) && saved.words.length === 8) {
         return { words: saved.words, wrappedRound: false };
       }
-      const { words, wrappedRound } = drawDaily8FromBag(config.bank);
+      const prevWords = (saved && Array.isArray(saved.words)) ? saved.words : [];
+      const { words, wrappedRound } = drawDaily8FromBag(config.bank, prevWords);
       dailyStore[config.bank] = { date: tKey, words, done: false, lastScore: 0 };
       saveDaily();
       return { words, wrappedRound };
@@ -3518,6 +3598,8 @@
       $("btnDqSubmit").classList.add("hidden");
       $("btnDqNext").classList.remove("hidden");
       $("btnDqNext").textContent = dailyState.quizIndex + 1 >= dailyState.quizWords.length ? "查看測驗結果 ➜" : "下一題 ➜";
+
+      markDailyTested(w);
 
       const isCorrect = userAns.toLowerCase() === w.en.toLowerCase();
       if (isCorrect) {
@@ -3700,6 +3782,7 @@
       const stats = getBankProgressStats(config.bank);
       $("progressFill").style.width = `${stats.dailyTotal ? (stats.dailyDone / stats.dailyTotal) * 100 : 0}%`;
       $("progressLabel").textContent = `第 ${stats.dailyRound} 輪：${stats.dailyDone}/${stats.dailyTotal}`;
+      $("dailyBankSubtitle").textContent = `${BANK_META[config.bank].label}・第 ${stats.dailyRound} 輪（${stats.dailyDone} / ${stats.dailyTotal} 字）`;
       $("timerText").textContent = "8 字";
     };
     $("dqInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submitDailyQuiz(); } });
@@ -3726,7 +3809,7 @@
         saveBanks();
         dailyStore[config.bank] = null;
         saveDaily();
-        progress[config.bank] = { dailyRound: 1, dailyBag: [], dailyStarted: false, hm: {}, matchMaxCleared: 0 };
+        progress[config.bank] = { dailyRound: 1, dailyBag: [], dailyStarted: false, dailyTested: [], hm: {}, matchMaxCleared: 0 };
         saveProgress();
         alert(`成功替換「${BANK_META[config.bank].label}」，共 ${list.length} 個單字！已同步重置此字庫學習進度。`);
         renderHome();
@@ -3748,7 +3831,7 @@
         saveBanks();
         dailyStore[config.bank] = null;
         saveDaily();
-        progress[config.bank] = { dailyRound: 1, dailyBag: [], dailyStarted: false, hm: {}, matchMaxCleared: 0 };
+        progress[config.bank] = { dailyRound: 1, dailyBag: [], dailyStarted: false, dailyTested: [], hm: {}, matchMaxCleared: 0 };
         saveProgress();
         alert("已還原預設字庫！");
         renderHome();
@@ -3757,7 +3840,7 @@
 
     $("btnResetProgress").onclick = () => {
       if (confirm(`確定要重置「${BANK_META[config.bank].label}」的學習進度（本日輪詢＋氣球掌握狀態＋配對破關關卡）嗎？排行榜紀錄會保留。`)) {
-        progress[config.bank] = { dailyRound: 1, dailyBag: [], dailyStarted: false, hm: {}, matchMaxCleared: 0 };
+        progress[config.bank] = { dailyRound: 1, dailyBag: [], dailyStarted: false, dailyTested: [], hm: {}, matchMaxCleared: 0 };
         saveProgress();
         dailyStore[config.bank] = null;
         saveDaily();
